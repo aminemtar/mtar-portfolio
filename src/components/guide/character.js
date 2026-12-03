@@ -17,16 +17,18 @@ const SKELETON = [
   [10, [-0.105, 0.5, 0]],
   [11, [-0.125, 0.09, -0.02]],
 ];
-const [HIPS, CHEST, HEAD, ARM_L, ELBOW_L, ARM_R, ELBOW_R, HIP_L, KNEE_L, FOOT_L, HIP_R, KNEE_R, FOOT_R] =
+const [HIPS, CHEST, HEAD, , , , , HIP_L, KNEE_L, FOOT_L, HIP_R, KNEE_R, FOOT_R] =
   SKELETON.keys();
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
-const mix = (a, b, t) => a + (b - a) * t;
+
+/* How far the scanned neck can bend and still look natural; the body turns for the rest. */
+export const NECK_YAW = 0.45;
 
 /*
- * pose: { time, phase, walk, bodyYaw, twist, headYaw, headPitch,
- *         wave, point, pointSide, pointAngle, hop }
- * Returns one skinning matrix per bone.
+ * pose: { time, phase, walk, bodyYaw, headYaw, headPitch, hop }
+ * Returns one skinning matrix per bone. The arms are part of the chest on purpose:
+ * the scan's sleeves are one surface with the jacket, and bending them distorts the body.
  */
 export const solvePose = (o) => {
   const s = Math.sin(o.phase);
@@ -35,43 +37,18 @@ export const solvePose = (o) => {
   const breath = Math.sin(o.time * 2.1) * (1 - w);
   const r = SKELETON.map(() => [0, 0, 0]);
 
-  r[HIPS] = [0, 0.07 * w * s, 0];
-  r[CHEST] = [0.045 * w + 0.006 * breath, o.twist - 0.13 * w * s, 0.01 * Math.sin(o.time * 0.8) * (1 - w)];
-  // A scanned collar only tolerates so much neck turn; the chest and body do the rest.
-  r[HEAD] = [clamp(o.headPitch, -0.35, 0.28), clamp(o.headYaw, -0.95, 0.95), -o.headYaw * 0.05];
+  r[HIPS] = [0, 0.03 * w * s, 0];
+  r[CHEST] = [0.025 * w + 0.004 * breath, -0.045 * w * s, 0];
+  r[HEAD] = [clamp(o.headPitch, -0.16, 0.12), clamp(o.headYaw, -NECK_YAW, NECK_YAW), 0];
 
   const legs = [[HIP_L, KNEE_L, FOOT_L, -s, Math.max(0, k)], [HIP_R, KNEE_R, FOOT_R, s, Math.max(0, -k)]];
   for (const [hip, knee, foot, swing, lift] of legs) {
-    r[hip][0] = 0.4 * w * swing - 0.03 * w;
-    r[knee][0] = w * (0.06 + 0.72 * lift);
-    r[foot][0] = -r[hip][0] * 0.35 - w * 0.3 * lift;
+    r[hip][0] = 0.27 * w * swing - 0.02 * w;
+    r[knee][0] = w * (0.04 + 0.5 * lift);
+    r[foot][0] = -r[hip][0] * 0.4 - w * 0.22 * lift;
   }
 
-  const arms = [[ARM_L, ELBOW_L, 1, s], [ARM_R, ELBOW_R, -1, -s]];
-  for (const [shoulder, elbow, side, swing] of arms) {
-    let rx = 0.3 * w * swing;
-    let rz = side * 0.006 * breath;
-    let ex = -0.12 * w * (1 - swing);
-    let ez = 0;
-    // The scan's sleeves meet the jacket, so gestures stay small and lead with the forearm.
-    if (side === o.pointSide && o.point > 0) {
-      const raise = clamp((o.pointAngle - 0.65) / 1.45, 0, 1);
-      rx = mix(rx, -0.12, o.point);
-      rz = mix(rz, side * (0.03 + 0.05 * raise), o.point);
-      ex = mix(ex, -0.55, o.point);
-      ez = mix(ez, side * (0.18 + 0.32 * raise), o.point);
-    }
-    if (side === -1 && o.wave > 0) {
-      rx = mix(rx, -0.18, o.wave);
-      rz = mix(rz, -0.26, o.wave);
-      ex = mix(ex, -0.3, o.wave);
-      ez = mix(ez, -1.8 + 0.28 * Math.sin(o.time * 10), o.wave);
-    }
-    r[shoulder] = [rx, 0, rz];
-    r[elbow] = [ex, 0, ez];
-  }
-
-  const root = compose([0, o.hop - 0.028 * w * s * s, 0], [0, o.bodyYaw, 0], [1, 1, 1]);
+  const root = compose([0, o.hop - 0.016 * w * s * s, 0], [0, o.bodyYaw, 0], [1, 1, 1]);
   const world = [];
   SKELETON.forEach(([parent, pivot], i) => {
     const local = multiply(compose(pivot, r[i], [1, 1, 1]), translation(pivot.map((v) => -v)));

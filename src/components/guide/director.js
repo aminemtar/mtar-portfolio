@@ -2,7 +2,7 @@
  * The brain: decides where to walk, what to look at and what to say.
  * Runs one animation loop and writes straight to the DOM, so React never re-renders per frame.
  */
-import { solvePose } from './character';
+import { NECK_YAW, solvePose } from './character';
 import { createRenderer, loadModel } from './gl';
 import { SECTIONS, describe } from './lines';
 
@@ -17,8 +17,7 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const pose = {
-    time: 0, phase: 0, walk: 0, bodyYaw: 0, twist: 0, headYaw: 0, headPitch: 0,
-    wave: 0, point: 0, pointSide: 1, pointAngle: 1.2, hop: 0,
+    time: 0, phase: 0, walk: 0, bodyYaw: 0, headYaw: 0, headPitch: 0, hop: 0,
   };
   const mouse = { x: 0, y: 0, moved: -10, over: null };
   let size = { w: 0, h: 0 };
@@ -29,8 +28,6 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
   let spoken = '';
   let described = null;
   let bubbleUntil = 0;
-  let waveUntil = 2.8;
-  let pointUntil = 0;
   let hopStart = -10;
   let nextThink = 0;
   let focusSince = 0;
@@ -66,7 +63,6 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
     focus = element;
     focus?.setAttribute('data-guide-focus', '');
     focusSince = time;
-    pointUntil = element ? time + 2.2 : 0;
   };
 
   const visibleItems = () => {
@@ -94,7 +90,6 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
       cycle = 0;
       say(getText().copy[section.id]);
       focusSince = time;
-      if (section.id === 'contact') waveUntil = time + 3;
       return;
     }
 
@@ -192,27 +187,13 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
     const reach = Math.max(220, vw * 0.24);
     const gazeYaw = look ? clamp(Math.atan2(look.x - eyeLevel.x, reach), -1.3, 1.3) : 0;
     const gazePitch = look ? clamp(-Math.atan2(eyeLevel.y - look.y, reach * 2), -0.5, 0.35) : 0.02;
-    const bodyTarget = pose.walk > 0.35 ? heading * 1.22 : gazeYaw * 0.38;
-    pose.bodyYaw = damp(pose.bodyYaw, bodyTarget, 7, dt);
-    const relative = gazeYaw - pose.bodyYaw;
-    const twist = clamp(relative * 0.28, -0.4, 0.4);
-    // A neck only turns so far, even when the body walks the other way.
-    const neckYaw = clamp(relative - twist, -1.25, 1.25);
-    pose.twist = damp(pose.twist, twist, 5, dt);
-    pose.headYaw = damp(pose.headYaw, neckYaw, still ? 3 : 7, dt);
-    pose.headPitch = damp(pose.headPitch, gazePitch, 6, dt);
+    // While walking he angles toward travel; standing, his whole body helps him look.
+    const bodyTarget = pose.walk > 0.35 ? heading * 1.0 : gazeYaw - clamp(gazeYaw, -0.3, 0.3);
+    pose.bodyYaw = damp(pose.bodyYaw, bodyTarget, 6, dt);
+    const neckYaw = clamp(gazeYaw - pose.bodyYaw, -NECK_YAW, NECK_YAW);
+    pose.headYaw = damp(pose.headYaw, neckYaw, still ? 3 : 6, dt);
+    pose.headPitch = damp(pose.headPitch, gazePitch * 0.45, 5, dt);
 
-    /* ---- gestures ---- */
-    const waving = !still && time < waveUntil && pose.walk < 0.4;
-    pose.wave = damp(pose.wave, waving ? 1 : 0, 8, dt);
-    const pointing = !still && !waving && look && time < pointUntil && pose.walk < 0.2;
-    if (pointing && pose.point < 0.05) pose.pointSide = look.x > eyeLevel.x ? 1 : -1;
-    if (look) {
-      const up = vh - size.h * 0.65 - look.y;
-      pose.pointAngle = clamp(Math.atan2(Math.abs(look.x - eyeLevel.x), -up), 0.65, 2.1);
-    }
-    const sameSide = look && Math.sign(look.x - eyeLevel.x) === pose.pointSide;
-    pose.point = damp(pose.point, pointing && sameSide ? 1 : 0, 7, dt);
     const hopT = (time - hopStart) / 0.5;
     pose.hop = !still && hopT < 1 ? Math.sin(hopT * Math.PI) * 0.07 : 0;
     pose.time = still ? 0 : time;
