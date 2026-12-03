@@ -18,6 +18,7 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
 
   const pose = {
     time: 0, phase: 0, walk: 0, bodyYaw: 0, headYaw: 0, headPitch: 0, hop: 0,
+    wave: 0, talk: 0, point: 0, pointSide: 1,
   };
   const mouse = { x: 0, y: 0, moved: -10, over: null };
   let size = { w: 0, h: 0 };
@@ -26,6 +27,9 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
   let focus = null;
   let pending = { element: null, since: 0 };
   let spoken = '';
+  let waveUntil = 3;
+  let pointUntil = 0;
+  let talkUntil = 0;
   let described = null;
   let bubbleUntil = 0;
   let hopStart = -10;
@@ -55,6 +59,7 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
       }),
     );
     bubbleUntil = time + 6;
+    talkUntil = time + 3.6;
   };
 
   const setFocus = (element) => {
@@ -63,6 +68,7 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
     focus = element;
     focus?.setAttribute('data-guide-focus', '');
     focusSince = time;
+    pointUntil = element ? time + 1.9 : 0;
   };
 
   const visibleItems = () => {
@@ -90,6 +96,7 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
       cycle = 0;
       say(getText().copy[section.id]);
       focusSince = time;
+      if (section.id === 'contact') waveUntil = time + 3;
       return;
     }
 
@@ -188,11 +195,21 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
     const gazeYaw = look ? clamp(Math.atan2(look.x - eyeLevel.x, reach), -1.3, 1.3) : 0;
     const gazePitch = look ? clamp(-Math.atan2(eyeLevel.y - look.y, reach * 2), -0.5, 0.35) : 0.02;
     // While walking he angles toward travel; standing, his whole body helps him look.
-    const bodyTarget = pose.walk > 0.35 ? heading * 1.0 : gazeYaw - clamp(gazeYaw, -0.3, 0.3);
+    const bodyTarget = pose.walk > 0.35 ? heading * 1.0 : gazeYaw - clamp(gazeYaw, -0.3, 0.3) * (1 - Math.max(pose.point, pose.wave));
     pose.bodyYaw = damp(pose.bodyYaw, bodyTarget, 6, dt);
     const neckYaw = clamp(gazeYaw - pose.bodyYaw, -NECK_YAW, NECK_YAW);
     pose.headYaw = damp(pose.headYaw, neckYaw, still ? 3 : 6, dt);
     pose.headPitch = damp(pose.headPitch, gazePitch * 0.45, 5, dt);
+
+    /* ---- gestures: wave hello, point at a new card, then talk about it ---- */
+    const standing = !still && pose.walk < 0.25;
+    const waving = standing && time < waveUntil;
+    const pointing = standing && !waving && look && section.id !== 'hero' && time < pointUntil;
+    const talking = standing && !waving && !pointing && time < talkUntil;
+    if (look && pose.point < 0.05 && pose.talk < 0.05) pose.pointSide = look.x > eyeLevel.x ? 1 : -1;
+    pose.wave = damp(pose.wave, waving ? 1 : 0, 7, dt);
+    pose.point = damp(pose.point, pointing ? 1 : 0, 6, dt);
+    pose.talk = damp(pose.talk, talking ? 1 : 0, 5, dt);
 
     const hopT = (time - hopStart) / 0.5;
     pose.hop = !still && hopT < 1 ? Math.sin(hopT * Math.PI) * 0.07 : 0;
@@ -235,6 +252,7 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
       if (abort.signal.aborted) return;
       renderer.upload(model);
       ready = true;
+      waveUntil = time + 3;
       actor.classList.remove('is-loading');
       say(getText().copy.hero);
     })
