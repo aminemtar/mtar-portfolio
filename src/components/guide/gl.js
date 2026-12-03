@@ -1,4 +1,4 @@
-/* Tiny WebGL helpers — enough to draw a jointed character without a 3D library. */
+/* Tiny WebGL helpers — enough to draw a skinned, textured character without a 3D library. */
 
 /* ---------- 4x4 matrices (column-major) ---------- */
 export const multiply = (a, b) => {
@@ -36,114 +36,71 @@ export const perspective = (fovY, aspect, near, far) => {
   ]);
 };
 
-/* ---------- geometry ---------- */
-const withNormals = (positions, indices) => {
-  const normals = new Float32Array(positions.length);
-  for (let i = 0; i < indices.length; i += 3) {
-    const [a, b, c] = [indices[i] * 3, indices[i + 1] * 3, indices[i + 2] * 3];
-    const u = [0, 1, 2].map((k) => positions[b + k] - positions[a + k]);
-    const v = [0, 1, 2].map((k) => positions[c + k] - positions[a + k]);
-    const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
-    for (const j of [a, b, c]) for (let k = 0; k < 3; k++) normals[j + k] += n[k];
-  }
-  return { positions: new Float32Array(positions), normals, indices: new Uint16Array(indices) };
+export const translation = ([x, y, z]) => compose([x, y, z], [0, 0, 0], [1, 1, 1]);
+
+/* ---------- model ---------- */
+const STRIDE = 20;
+
+/*
+ * amine.bin: "AMN1", vertex count, index count, bounds (6 floats), then per vertex
+ * position u16x3 + pad, normal i8x4, uv u16x2, joints u8x4 (a, b, -, share of b),
+ * followed by u16 triangle indices.
+ */
+export const loadModel = async (base, signal) => {
+  const response = await fetch(`${base}amine.bin`, { signal });
+  if (!response.ok) throw new Error(`model: ${response.status}`);
+  const data = await response.arrayBuffer();
+  const view = new DataView(data);
+  if (view.getUint32(0, false) !== 0x414d4e31) throw new Error('model: unknown format');
+  const vertexCount = view.getUint32(4, true);
+  const indexCount = view.getUint32(8, true);
+  const bounds = Array.from({ length: 6 }, (_, i) => view.getFloat32(12 + i * 4, true));
+  const image = new Image();
+  image.src = `${base}amine.jpg`;
+  await image.decode();
+  return {
+    offset: bounds.slice(0, 3),
+    size: bounds.slice(3),
+    vertices: new Uint8Array(data, 36, vertexCount * STRIDE),
+    indices: new Uint16Array(data, 36 + vertexCount * STRIDE, indexCount),
+    image,
+  };
 };
-
-/* Rings of equal vertex count, stitched into a surface */
-const stitch = (rows, cols, point, closed = true) => {
-  const positions = [];
-  const indices = [];
-  const stride = closed ? cols : cols + 1;
-  for (let i = 0; i <= rows; i++) {
-    for (let j = 0; j < stride; j++) positions.push(...point(i / rows, j / cols));
-  }
-  for (let i = 0; i < rows; i++) {
-    for (let j = 0; j < cols; j++) {
-      const a = i * stride + j;
-      const b = i * stride + ((j + 1) % stride);
-      indices.push(a, b, a + stride, b, b + stride, a + stride);
-    }
-  }
-  return withNormals(positions, indices);
-};
-
-/* A deformable sphere: map(direction) returns the surface point */
-export const blob = (map, rows = 24, cols = 32) =>
-  stitch(rows, cols, (v, u) => {
-    const lat = (v - 0.5) * Math.PI;
-    const lon = u * Math.PI * 2;
-    return map([Math.cos(lat) * Math.sin(lon), Math.sin(lat), Math.cos(lat) * Math.cos(lon)]);
-  });
-
-export const sphere = () => blob((d) => d, 16, 20);
-
-/* Surface of revolution from a [radius, y] profile listed bottom to top */
-export const lathe = (profile, depth = 1, cols = 24) =>
-  stitch(profile.length - 1, cols, (v, u) => {
-    const [r, y] = profile[Math.round(v * (profile.length - 1))];
-    return [Math.sin(u * Math.PI * 2) * r, y, Math.cos(u * Math.PI * 2) * r * depth];
-  });
-
-/* A rounded, tapered limb hanging down from its joint at the origin */
-export const limb = (length, top, bottom) => {
-  const profile = [];
-  for (let i = 0; i <= 6; i++) {
-    const a = -Math.PI / 2 + (i / 6) * (Math.PI / 2);
-    profile.push([Math.cos(a) * bottom, -length + Math.sin(a) * bottom]);
-  }
-  for (let i = 0; i <= 6; i++) {
-    const a = (i / 6) * (Math.PI / 2);
-    profile.push([Math.cos(a) * top, Math.sin(a) * top]);
-  }
-  return lathe(profile);
-};
-
-/* A ribbon: edges(v) returns [leftPoint, rightPoint] */
-export const ribbon = (edges, rows = 14, cols = 8) =>
-  stitch(rows, cols, (v, u) => {
-    const [a, b] = edges(v);
-    return [0, 1, 2].map((k) => a[k] + (b[k] - a[k]) * u);
-  }, false);
-
-/* ---------- scene graph ---------- */
-export const node = (p = [0, 0, 0], parts = [], children = []) => ({
-  p, r: [0, 0, 0], s: [1, 1, 1], parts, children,
-});
-
-export const part = (geometry, color, p = [0, 0, 0], s = [1, 1, 1], r = [0, 0, 0], shine = 0.08) => ({
-  geometry, color, shine, matrix: compose(p, r, s),
-});
 
 /* ---------- renderer ---------- */
+export const BONES = 13;
+
 const VERTEX = `
 attribute vec3 position;
 attribute vec3 normal;
+attribute vec2 uv;
+attribute vec4 joint;
 uniform mat4 viewProjection;
-uniform mat4 model;
+uniform mat4 bones[${BONES}];
+uniform vec3 offset;
+uniform vec3 size;
 varying vec3 vNormal;
+varying vec2 vUv;
 void main() {
-  // Parts are non-uniformly scaled, so rebuild the inverse-transpose from the columns.
-  mat3 m = mat3(model);
-  vec3 s = vec3(dot(m[0], m[0]), dot(m[1], m[1]), dot(m[2], m[2]));
-  vNormal = m * (normal / s);
-  gl_Position = viewProjection * model * vec4(position, 1.0);
+  float share = joint.w / 255.0;
+  mat4 skin = bones[int(joint.x)] * (1.0 - share) + bones[int(joint.y)] * share;
+  vNormal = mat3(skin) * normal;
+  vUv = uv;
+  gl_Position = viewProjection * skin * vec4(offset + position * size, 1.0);
 }`;
 
+/* The texture already carries the lighting, so only add a soft form shade and rim. */
 const FRAGMENT = `
 precision mediump float;
-uniform vec3 color;
-uniform float shine;
+uniform sampler2D map;
 varying vec3 vNormal;
+varying vec2 vUv;
 void main() {
   vec3 n = normalize(vNormal);
-  vec3 key = normalize(vec3(-0.45, 0.65, 0.65));
-  float diffuse = max(dot(n, key) * 0.75 + 0.25, 0.0);
-  vec3 ambient = mix(vec3(0.42, 0.36, 0.44), vec3(0.62, 0.64, 0.74), n.y * 0.5 + 0.5);
-  float rim = pow(1.0 - clamp(n.z, 0.0, 1.0), 3.0);
-  float spec = pow(max(dot(n, normalize(key + vec3(0.0, 0.0, 1.0))), 0.0), 28.0);
-  vec3 lit = color * (ambient + diffuse * vec3(0.62, 0.58, 0.54));
-  lit += rim * vec3(0.30, 0.24, 0.55) * 0.55 + spec * shine;
-  gl_FragColor = vec4(lit, 1.0);
+  vec3 color = texture2D(map, vUv).rgb;
+  float light = 0.94 + 0.12 * max(dot(n, normalize(vec3(-0.4, 0.55, 0.73))), 0.0);
+  float rim = pow(1.0 - clamp(abs(n.z), 0.0, 1.0), 3.0);
+  gl_FragColor = vec4(color * light + rim * vec3(0.13, 0.11, 0.24), 1.0);
 }`;
 
 export const createRenderer = (canvas) => {
@@ -161,56 +118,44 @@ export const createRenderer = (canvas) => {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS)) return null;
   gl.useProgram(program);
 
-  const position = gl.getAttribLocation(program, 'position');
-  const normal = gl.getAttribLocation(program, 'normal');
   const uniform = (name) => gl.getUniformLocation(program, name);
   const uViewProjection = uniform('viewProjection');
-  const uModel = uniform('model');
-  const uColor = uniform('color');
-  const uShine = uniform('shine');
-  gl.enableVertexAttribArray(position);
-  gl.enableVertexAttribArray(normal);
+  const uBones = uniform('bones[0]');
+  const uOffset = uniform('offset');
+  const uSize = uniform('size');
+  const buffers = [gl.createBuffer(), gl.createBuffer()];
+  const texture = gl.createTexture();
+  const palette = new Float32Array(BONES * 16);
+  let count = 0;
   gl.enable(gl.DEPTH_TEST);
   gl.clearColor(0, 0, 0, 0);
 
-  const buffers = new Map();
-  const upload = (geometry) => {
-    let b = buffers.get(geometry);
-    if (b) return b;
-    const make = (target, data) => {
-      const buffer = gl.createBuffer();
-      gl.bindBuffer(target, buffer);
-      gl.bufferData(target, data, gl.STATIC_DRAW);
-      return buffer;
-    };
-    b = {
-      positions: make(gl.ARRAY_BUFFER, geometry.positions),
-      normals: make(gl.ARRAY_BUFFER, geometry.normals),
-      indices: make(gl.ELEMENT_ARRAY_BUFFER, geometry.indices),
-    };
-    buffers.set(geometry, b);
-    return b;
-  };
-
-  const draw = (item, parent) => {
-    const world = multiply(parent, compose(item.p, item.r, item.s));
-    for (const piece of item.parts) {
-      const b = upload(piece.geometry);
-      gl.bindBuffer(gl.ARRAY_BUFFER, b.positions);
-      gl.vertexAttribPointer(position, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ARRAY_BUFFER, b.normals);
-      gl.vertexAttribPointer(normal, 3, gl.FLOAT, false, 0, 0);
-      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, b.indices);
-      gl.uniformMatrix4fv(uModel, false, multiply(world, piece.matrix));
-      gl.uniform3fv(uColor, piece.color);
-      gl.uniform1f(uShine, piece.shine);
-      gl.drawElements(gl.TRIANGLES, piece.geometry.indices.length, gl.UNSIGNED_SHORT, 0);
-    }
-    for (const child of item.children) draw(child, world);
-  };
-
   return {
-    render(root, width, height) {
+    upload(model) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, buffers[0]);
+      gl.bufferData(gl.ARRAY_BUFFER, model.vertices, gl.STATIC_DRAW);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers[1]);
+      gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, model.indices, gl.STATIC_DRAW);
+      const layout = [
+        ['position', 3, gl.UNSIGNED_SHORT, true, 0],
+        ['normal', 3, gl.BYTE, true, 8],
+        ['uv', 2, gl.UNSIGNED_SHORT, true, 12],
+        ['joint', 4, gl.UNSIGNED_BYTE, false, 16],
+      ];
+      for (const [name, length, type, normalized, start] of layout) {
+        const location = gl.getAttribLocation(program, name);
+        gl.enableVertexAttribArray(location);
+        gl.vertexAttribPointer(location, length, type, normalized, STRIDE, start);
+      }
+      gl.bindTexture(gl.TEXTURE_2D, texture);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, model.image);
+      gl.generateMipmap(gl.TEXTURE_2D);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+      gl.uniform3fv(uOffset, model.offset);
+      gl.uniform3fv(uSize, model.size);
+      count = model.indices.length;
+    },
+    render(matrices, width, height) {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.round(width * ratio);
       const h = Math.round(height * ratio);
@@ -220,14 +165,18 @@ export const createRenderer = (canvas) => {
       }
       gl.viewport(0, 0, w, h);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if (!count) return;
       const distance = 7;
-      const fov = 2 * Math.atan(1.07 / distance);
-      const view = compose([0, -0.96, -distance], [0, 0, 0], [1, 1, 1]);
+      const fov = 2 * Math.atan(0.93 / distance);
+      const view = translation([0, -0.87, -distance]);
+      matrices.forEach((m, i) => palette.set(m, i * 16));
       gl.uniformMatrix4fv(uViewProjection, false, multiply(perspective(fov, width / height, 1, 20), view));
-      draw(root, compose([0, 0, 0], [0, 0, 0], [1, 1, 1]));
+      gl.uniformMatrix4fv(uBones, false, palette);
+      gl.drawElements(gl.TRIANGLES, count, gl.UNSIGNED_SHORT, 0);
     },
     dispose() {
-      for (const b of buffers.values()) Object.values(b).forEach((x) => gl.deleteBuffer(x));
+      buffers.forEach((b) => gl.deleteBuffer(b));
+      gl.deleteTexture(texture);
       gl.deleteProgram(program);
     },
   };

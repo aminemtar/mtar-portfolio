@@ -2,22 +2,23 @@
  * The brain: decides where to walk, what to look at and what to say.
  * Runs one animation loop and writes straight to the DOM, so React never re-renders per frame.
  */
-import { applyPose, createCharacter } from './character';
-import { createRenderer } from './gl';
+import { solvePose } from './character';
+import { createRenderer, loadModel } from './gl';
 import { SECTIONS, describe } from './lines';
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const damp = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-rate * dt));
 
-export const startDirector = ({ canvas, actor, bubble, getText }) => {
+export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
   const renderer = createRenderer(canvas);
   if (!renderer) return null;
-  const character = createCharacter();
+  const abort = new AbortController();
+  let ready = false;
   const calm = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   const pose = {
     time: 0, phase: 0, walk: 0, bodyYaw: 0, twist: 0, headYaw: 0, headPitch: 0,
-    eyeX: 0, eyeY: 0, blink: 0, wave: 0, point: 0, pointSide: 1, pointAngle: 1.2, hop: 0,
+    wave: 0, point: 0, pointSide: 1, pointAngle: 1.2, hop: 0,
   };
   const mouse = { x: 0, y: 0, moved: -10, over: null };
   let size = { w: 0, h: 0 };
@@ -37,7 +38,6 @@ export const startDirector = ({ canvas, actor, bubble, getText }) => {
   let scrolledAt = -10;
   let lastScrollY = window.scrollY;
   let scrollDirection = 1;
-  let nextBlink = 2;
   let frame = 0;
   let last = performance.now();
   let time = 0;
@@ -136,6 +136,7 @@ export const startDirector = ({ canvas, actor, bubble, getText }) => {
     frame = requestAnimationFrame(tick);
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
+    if (!ready) return;
     time += dt;
     const still = calm.matches;
 
@@ -175,7 +176,7 @@ export const startDirector = ({ canvas, actor, bubble, getText }) => {
     const heading = travelling ? Math.sign(gap) : scrollDirection;
 
     /* ---- what to look at ---- */
-    const eyeLevel = { x: x + size.w / 2, y: vh - size.h * 0.86 };
+    const eyeLevel = { x: x + size.w / 2, y: vh - size.h * 0.9 };
     let look = null;
     const glance = time - focusSince > 3.8 && time - focusSince < 5 && !mouse.over;
     const mouseFresh = time - mouse.moved < 1.6;
@@ -200,12 +201,8 @@ export const startDirector = ({ canvas, actor, bubble, getText }) => {
     pose.twist = damp(pose.twist, twist, 5, dt);
     pose.headYaw = damp(pose.headYaw, neckYaw, still ? 3 : 7, dt);
     pose.headPitch = damp(pose.headPitch, gazePitch, 6, dt);
-    pose.eyeX = damp(pose.eyeX, clamp((relative - pose.twist - pose.headYaw) * 2 + neckYaw * 0.4, -1, 1), 16, dt);
-    pose.eyeY = damp(pose.eyeY, clamp(gazePitch * 2, -1, 1), 16, dt);
 
     /* ---- gestures ---- */
-    if (time > nextBlink + 0.14) nextBlink = time + 1.8 + Math.random() * 3;
-    pose.blink = time > nextBlink ? Math.sin(clamp((time - nextBlink) / 0.14, 0, 1) * Math.PI) : 0;
     const waving = !still && time < waveUntil && pose.walk < 0.4;
     pose.wave = damp(pose.wave, waving ? 1 : 0, 8, dt);
     const pointing = !still && !waving && look && time < pointUntil && pose.walk < 0.2;
@@ -221,8 +218,7 @@ export const startDirector = ({ canvas, actor, bubble, getText }) => {
     pose.time = still ? 0 : time;
     if (still) pose.walk = 0;
 
-    applyPose(character, pose);
-    renderer.render(character.root, canvas.clientWidth, canvas.clientHeight);
+    renderer.render(solvePose(pose), canvas.clientWidth, canvas.clientHeight);
     actor.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
 
     const showBubble = time < bubbleUntil || actor.matches(':hover');
@@ -252,8 +248,18 @@ export const startDirector = ({ canvas, actor, bubble, getText }) => {
     }
   };
 
+  actor.classList.add('is-loading');
+  loadModel(`${import.meta.env.BASE_URL}guide/`, abort.signal)
+    .then((model) => {
+      if (abort.signal.aborted) return;
+      renderer.upload(model);
+      ready = true;
+      actor.classList.remove('is-loading');
+      say(getText().copy.hero);
+    })
+    .catch(() => !abort.signal.aborted && onError());
+
   measure();
-  say(getText().copy.hero);
   window.addEventListener('resize', measure);
   window.addEventListener('pointermove', onMove, { passive: true });
   document.addEventListener('pointerover', onOver, { passive: true });
@@ -270,11 +276,13 @@ export const startDirector = ({ canvas, actor, bubble, getText }) => {
       else document.querySelector(next.selector)?.scrollIntoView({ behavior, block: 'start' });
     },
     refresh() {
+      if (!ready) return;
       spoken = '';
       const { t, lang, copy } = getText();
       say(focus && section.id !== 'hero' ? describe(section, focus, t, lang) : copy[section.id]);
     },
     stop() {
+      abort.abort();
       cancelAnimationFrame(frame);
       setFocus(null);
       window.removeEventListener('resize', measure);

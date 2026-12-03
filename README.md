@@ -76,10 +76,11 @@ The design is **light, airy and pastel-themed**, with smooth animations, glassmo
 
 ## 🚶 3D Walking Guide
 
-A 3D character walks along the bottom of the page, turns his head (and eyes) to the card you are reading or hovering, points at it and describes it in EN or FR. Click him to jump to the next section, or hide him with the `×` button.
+A 3D model of me walks along the bottom of the page, turns his head to the card you are reading or hovering, points at it and describes it in EN or FR. Click him to jump to the next section, or hide him with the `×` button.
 
 - Plain WebGL, no extra dependency — code lives in `src/components/guide/`
-- Bubble texts: `lines.js` · look and proportions: `character.js` · behaviour: `director.js`
+- Model: `public/guide/amine.bin` + `amine.jpg` (60k triangles, rigged automatically)
+- Bubble texts: `lines.js` · skeleton and gestures: `character.js` · behaviour: `director.js`
 - Respects `prefers-reduced-motion` (no walk cycle) and disappears if WebGL is unavailable
 
 ---

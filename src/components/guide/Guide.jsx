@@ -45,6 +45,7 @@ export const Guide = () => {
       actor: actor.current,
       bubble: bubble.current,
       getText: () => text.current,
+      onError: () => setUnsupported(true),
     });
     if (!director.current) queueMicrotask(() => setUnsupported(true));
     const lost = (e) => {

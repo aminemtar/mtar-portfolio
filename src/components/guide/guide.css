@@ -1,5 +1,6 @@
 /* The walking guide. It sits above content but below the nav and project modal. */
-.guide { --guide-w: 176px; --guide-h: 250px; }
+.guide { --guide-w: 200px; --guide-h: 310px; }
+.guide-actor.is-loading { visibility: hidden; }
 
 .guide-actor {
   position: fixed;
@@ -25,8 +26,8 @@
 /* Only the body itself catches clicks, so the page around him stays usable. */
 .guide-hit {
   position: absolute;
-  left: 33%;
-  right: 33%;
+  left: 30%;
+  right: 30%;
   top: 4%;
   bottom: 2%;
   border: 0;
@@ -120,12 +121,12 @@
 }
 
 /* Give him a floor to stand on at the very end of the page */
-body.has-guide .footer { padding-bottom: 240px; }
+body.has-guide .footer { padding-bottom: 300px; }
 
 @media (max-width: 760px) {
-  .guide { --guide-w: 106px; --guide-h: 150px; }
+  .guide { --guide-w: 112px; --guide-h: 176px; }
   .guide-bubble { max-width: 210px; padding: 0.5rem 0.7rem; font-size: 0.68rem; }
   .guide-bubble strong { font-size: 0.76rem; }
   .guide-close { opacity: 0.85; width: 20px; height: 20px; right: 6%; }
-  body.has-guide .footer { padding-bottom: 140px; }
+  body.has-guide .footer { padding-bottom: 170px; }
 }
