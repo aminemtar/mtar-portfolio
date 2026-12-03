@@ -1,0 +1,131 @@
+/* The walking guide. It sits above content but below the nav and project modal. */
+.guide { --guide-w: 176px; --guide-h: 250px; }
+
+.guide-actor {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: var(--guide-w);
+  height: var(--guide-h);
+  z-index: 90;
+  pointer-events: none;
+}
+.guide-stage, .guide-stage canvas { display: block; width: 100%; height: 100%; }
+
+.guide-shadow {
+  position: absolute;
+  left: 27%;
+  right: 27%;
+  bottom: 1px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(26, 23, 48, 0.28), transparent);
+}
+
+/* Only the body itself catches clicks, so the page around him stays usable. */
+.guide-hit {
+  position: absolute;
+  left: 33%;
+  right: 33%;
+  top: 4%;
+  bottom: 2%;
+  border: 0;
+  border-radius: 40px;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.guide-hit:focus-visible { outline: 2px dashed var(--violet); }
+
+.guide-close {
+  position: absolute;
+  top: 6%;
+  right: 20%;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink-2);
+  font: 600 14px/1 var(--font-sans);
+  cursor: pointer;
+  opacity: 0;
+  pointer-events: auto;
+  transition: opacity 0.25s;
+}
+.guide-actor:hover .guide-close, .guide-close:focus-visible { opacity: 1; }
+
+.guide-bubble {
+  position: fixed;
+  left: 0;
+  bottom: calc(var(--guide-h) + 6px);
+  z-index: 91;
+  width: max-content;
+  max-width: min(270px, calc(100vw - 16px));
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.7rem 0.95rem;
+  background: rgba(255, 255, 255, 0.96);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(26, 23, 48, 0.14);
+  color: var(--ink-2);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  text-align: left;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 8px;
+  transition: opacity 0.25s, translate 0.25s, visibility 0.25s;
+}
+.guide-bubble.is-open { opacity: 1; visibility: visible; translate: 0 0; }
+.guide-bubble strong { color: var(--ink); font-size: 0.86rem; }
+.guide-bubble::after {
+  content: '';
+  position: absolute;
+  left: var(--tail, 50%);
+  bottom: -6px;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: inherit;
+  border-right: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+  transform: rotate(45deg);
+}
+
+/* Outline on whatever he is looking at */
+[data-guide-focus] {
+  outline: 2px solid rgba(124, 107, 255, 0.55);
+  outline-offset: 5px;
+  border-radius: 20px;
+}
+.avatar-wrap[data-guide-focus], .hero-title[data-guide-focus], .hero-top[data-guide-focus] { outline: none; }
+
+.guide-show {
+  position: fixed;
+  right: 14px;
+  bottom: 14px;
+  z-index: 90;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font: 600 0.8rem var(--font-sans);
+  box-shadow: 0 10px 26px rgba(26, 23, 48, 0.14);
+  cursor: pointer;
+}
+
+/* Give him a floor to stand on at the very end of the page */
+body.has-guide .footer { padding-bottom: 240px; }
+
+@media (max-width: 760px) {
+  .guide { --guide-w: 106px; --guide-h: 150px; }
+  .guide-bubble { max-width: 210px; padding: 0.5rem 0.7rem; font-size: 0.68rem; }
+  .guide-bubble strong { font-size: 0.76rem; }
+  .guide-close { opacity: 0.85; width: 20px; height: 20px; right: 6%; }
+  body.has-guide .footer { padding-bottom: 140px; }
+}

@@ -6,6 +6,7 @@ import { CursorHalo } from './components/layout/CursorHalo';
 import { ProgressBar } from './components/layout/ProgressBar';
 import { Navbar } from './components/layout/Navbar';
 import { Footer } from './components/layout/Footer';
+import { Guide } from './components/guide/Guide';
 
 // Sections
 import { Hero } from './components/sections/Hero';
@@ -34,6 +35,7 @@ function App() {
         <Education />
         <Contact />
         <Footer />
+        <Guide />
       </div>
     </LanguageProvider>
   );
