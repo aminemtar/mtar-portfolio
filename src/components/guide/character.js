@@ -1,92 +1,122 @@
-/* The rig for Amine's scanned model: joint pivots (metres) and how a pose moves them. */
+/*
+ * Amine's skeleton and how it moves.
+ * walk.json holds the joints and the walk cycle taken from the rigged FBX of his scan;
+ * standing, looking around and the gestures are layered on top here.
+ */
 import { compose, multiply, translation } from './gl';
+import clip from './walk.json';
 
-/* [parent, pivot] in the order the vertex weights refer to them */
-const SKELETON = [
-  [-1, [0, 0.93, 0]],
-  [0, [0, 1.04, 0]],
-  [1, [0, 1.53, -0.01]],
-  [1, [0.18, 1.34, -0.005]],
-  [3, [0.197, 1.11, 0]],
-  [1, [-0.18, 1.34, -0.005]],
-  [5, [-0.197, 1.11, 0]],
-  [0, [0.085, 0.9, 0]],
-  [7, [0.105, 0.5, 0]],
-  [8, [0.125, 0.09, -0.02]],
-  [0, [-0.085, 0.9, 0]],
-  [10, [-0.105, 0.5, 0]],
-  [11, [-0.125, 0.09, -0.02]],
+const bone = (name) => clip.names.indexOf(name);
+const SPINE = bone('Spine2');
+const NECK = bone('Neck');
+const HEAD = bone('Head');
+const ARMS = [
+  [bone('LeftArm'), bone('LeftForeArm'), 1],
+  [bone('RightArm'), bone('RightForeArm'), -1],
 ];
-const [HIPS, CHEST, HEAD, ARM_L, ELBOW_L, ARM_R, ELBOW_R, HIP_L, KNEE_L, FOOT_L, HIP_R, KNEE_R, FOOT_R] =
-  SKELETON.keys();
+
+/* Seconds and metres covered by one full walk cycle (two steps). */
+export const CYCLE_SECONDS = clip.duration;
+export const STRIDE_METRES = clip.stride;
+
+/* How far the neck can turn and still look natural; the body turns for the rest. */
+export const NECK_YAW = 0.45;
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const mix = (a, b, t) => a + (b - a) * t;
 
-/* How far the scanned neck can bend and still look natural; the body turns for the rest. */
-export const NECK_YAW = 0.45;
+/* ---------- quaternions [x, y, z, w], rotations in the standing pose's world axes ---------- */
+const IDENTITY = [0, 0, 0, 1];
+const axis = (i, angle) => {
+  const q = [0, 0, 0, Math.cos(angle / 2)];
+  q[i] = Math.sin(angle / 2);
+  return q;
+};
+const product = (a, b) => [
+  a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
+  a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0],
+  a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3],
+  a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2],
+];
+const blend = (a, b, t) => {
+  const sign = a[0] * b[0] + a[1] * b[1] + a[2] * b[2] + a[3] * b[3] < 0 ? -1 : 1;
+  const q = a.map((v, i) => mix(v, b[i] * sign, t));
+  const length = Math.hypot(...q);
+  return q.map((v) => v / length);
+};
+const matrix = ([x, y, z, w]) =>
+  new Float32Array([
+    1 - 2 * (y * y + z * z), 2 * (x * y + z * w), 2 * (x * z - y * w), 0,
+    2 * (x * y - z * w), 1 - 2 * (x * x + z * z), 2 * (y * z + x * w), 0,
+    2 * (x * z + y * w), 2 * (y * z - x * w), 1 - 2 * (x * x + y * y), 0,
+    0, 0, 0, 1,
+  ]);
+
+/* The walk cycle at a given phase (radians, 2π per cycle), eased in by `amount`. */
+const stride = (phase, amount) => {
+  const turns = phase / (2 * Math.PI);
+  const at = (turns - Math.floor(turns)) * (clip.frames.length - 1);
+  const i = Math.floor(at);
+  const t = at - i;
+  const [offsetA, a] = clip.frames[i];
+  const [offsetB, b] = clip.frames[Math.min(i + 1, clip.frames.length - 1)];
+  return {
+    offset: offsetA.map((v, k) => mix(v, offsetB[k], t) * amount),
+    rotations: clip.names.map((_, j) => {
+      const q = blend(a.slice(j * 4, j * 4 + 4), b.slice(j * 4, j * 4 + 4), t);
+      return blend(IDENTITY, q, amount);
+    }),
+  };
+};
 
 /*
  * pose: { time, phase, walk, bodyYaw, headYaw, headPitch, hop,
  *         wave, talk, point, pointSide }
  * Returns one skinning matrix per bone.
  *
- * Shoulders and elbows only swing forward and back. The scan's sleeves were joined to
- * the jacket, so sideways or twisting rotations would bend them like rubber.
+ * Gestures only swing the arms forward and back. The scan's sleeves were joined to
+ * the jacket, so raising them sideways would open gaps.
  */
 export const solvePose = (o) => {
-  const s = Math.sin(o.phase);
-  const k = Math.cos(o.phase);
-  const w = o.walk;
-  const still = 1 - w;
+  const { offset, rotations: q } = stride(o.phase, o.walk);
+  const still = 1 - o.walk;
   const breath = Math.sin(o.time * 2.1) * still;
-  const r = SKELETON.map(() => [0, 0, 0]);
+  const add = (i, extra) => {
+    q[i] = product(extra, q[i]);
+  };
 
-  r[HIPS] = [0, 0.035 * w * s, 0];
-  r[CHEST] = [0.025 * w + 0.004 * breath, -0.06 * w * s, 0];
-  r[HEAD] = [
-    clamp(o.headPitch, -0.16, 0.12) + 0.015 * o.talk * Math.sin(o.time * 6.5),
-    clamp(o.headYaw, -NECK_YAW, NECK_YAW),
-    0,
-  ];
+  add(SPINE, axis(0, 0.006 * breath));
+  const yaw = clamp(o.headYaw, -NECK_YAW, NECK_YAW);
+  const pitch = clamp(o.headPitch, -0.16, 0.12) + 0.015 * o.talk * Math.sin(o.time * 6.5);
+  add(NECK, product(axis(1, yaw * 0.4), axis(0, pitch * 0.4)));
+  add(HEAD, product(axis(1, yaw * 0.6), axis(0, pitch * 0.6)));
 
-  const legs = [[HIP_L, KNEE_L, FOOT_L, -s, Math.max(0, k)], [HIP_R, KNEE_R, FOOT_R, s, Math.max(0, -k)]];
-  for (const [hip, knee, foot, swing, lift] of legs) {
-    r[hip][0] = 0.32 * w * swing - 0.02 * w;
-    r[knee][0] = w * (0.05 + 0.6 * lift);
-    r[foot][0] = -r[hip][0] * 0.4 - w * 0.26 * lift;
-  }
-
-  const arms = [[ARM_L, ELBOW_L, 1, s], [ARM_R, ELBOW_R, -1, -s]];
-  for (const [shoulder, elbow, side, swing] of arms) {
-    // Walking: each arm swings opposite its leg, folding a little on the way forward.
-    let rx = 0.27 * w * swing + 0.015 * breath * side;
-    let ex = -0.04 - w * (0.14 + 0.24 * Math.max(0, -swing));
+  for (const [arm, forearm, side] of ARMS) {
+    add(arm, axis(0, 0.012 * breath * side));
+    const gesture = (amount, shoulder, elbow) => {
+      if (amount <= 0) return;
+      q[arm] = blend(q[arm], axis(0, shoulder), amount);
+      q[forearm] = blend(q[forearm], axis(0, elbow), amount);
+    };
     // Explaining: forearms come up and move with the words.
-    if (o.talk > 0) {
-      const lead = side === o.pointSide ? 1 : 0.45;
-      const beat = Math.sin(o.time * 4 + (side > 0 ? 0 : 1.9));
-      rx = mix(rx, -0.13 - 0.03 * beat, o.talk * lead);
-      ex = mix(ex, -0.75 - 0.16 * beat, o.talk * lead);
-    }
+    const lead = side === o.pointSide ? 1 : 0.45;
+    const beat = Math.sin(o.time * 4 + (side > 0 ? 0 : 1.9));
+    gesture(o.talk * lead, -0.12 - 0.03 * beat, -0.7 - 0.16 * beat);
     // Presenting a card: the near arm reaches forward, toward where the body faces.
-    if (side === o.pointSide && o.point > 0) {
-      rx = mix(rx, -0.5, o.point);
-      ex = mix(ex, -0.55, o.point);
-    }
+    if (side === o.pointSide) gesture(o.point, -0.5, -0.5);
     // Waving: right hand up by the shoulder, rocking from the elbow.
-    if (side === -1 && o.wave > 0) {
-      rx = mix(rx, -0.45, o.wave);
-      ex = mix(ex, -1.7 + 0.28 * Math.sin(o.time * 9), o.wave);
-    }
-    r[shoulder] = [rx, 0, 0];
-    r[elbow] = [ex, 0, 0];
+    if (side === -1) gesture(o.wave, -0.5, -1.45 + 0.26 * Math.sin(o.time * 9));
   }
 
-  const root = compose([0, o.hop - 0.016 * w * s * s, 0], [0, o.bodyYaw, 0], [1, 1, 1]);
+  const root = compose([0, o.hop, 0], [0, o.bodyYaw, 0], [1, 1, 1]);
   const world = [];
-  SKELETON.forEach(([parent, pivot], i) => {
-    const local = multiply(compose(pivot, r[i], [1, 1, 1]), translation(pivot.map((v) => -v)));
+  clip.parents.forEach((parent, i) => {
+    const pivot = clip.pivots[i];
+    const moved = parent < 0 ? pivot.map((v, k) => v + offset[k]) : pivot;
+    const local = multiply(
+      multiply(translation(moved), matrix(q[i])),
+      translation(pivot.map((v) => -v)),
+    );
     world[i] = multiply(parent < 0 ? root : world[parent], local);
   });
   return world;

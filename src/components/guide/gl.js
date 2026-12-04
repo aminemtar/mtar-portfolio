@@ -39,11 +39,11 @@ export const perspective = (fovY, aspect, near, far) => {
 export const translation = ([x, y, z]) => compose([x, y, z], [0, 0, 0], [1, 1, 1]);
 
 /* ---------- model ---------- */
-const STRIDE = 20;
+const STRIDE = 24;
 
 /*
- * amine.bin: "AMN1", vertex count, index count, bounds (6 floats), then per vertex
- * position u16x3 + pad, normal i8x4, uv u16x2, joints u8x4 (a, b, -, share of b),
+ * amine.bin: "AMN2", vertex count, index count, bounds (6 floats), then per vertex
+ * position u16x3 + pad, normal i8x4, uv u16x2, joints u8x4, weights u8x4,
  * followed by u16 triangle indices.
  */
 export const loadModel = async (base, signal) => {
@@ -51,7 +51,7 @@ export const loadModel = async (base, signal) => {
   if (!response.ok) throw new Error(`model: ${response.status}`);
   const data = await response.arrayBuffer();
   const view = new DataView(data);
-  if (view.getUint32(0, false) !== 0x414d4e31) throw new Error('model: unknown format');
+  if (view.getUint32(0, false) !== 0x414d4e32) throw new Error('model: unknown format');
   const vertexCount = view.getUint32(4, true);
   const indexCount = view.getUint32(8, true);
   const bounds = Array.from({ length: 6 }, (_, i) => view.getFloat32(12 + i * 4, true));
@@ -68,13 +68,14 @@ export const loadModel = async (base, signal) => {
 };
 
 /* ---------- renderer ---------- */
-export const BONES = 13;
+export const BONES = 22;
 
 const VERTEX = `
 attribute vec3 position;
 attribute vec3 normal;
 attribute vec2 uv;
 attribute vec4 joint;
+attribute vec4 weight;
 uniform mat4 viewProjection;
 uniform mat4 bones[${BONES}];
 uniform vec3 offset;
@@ -82,8 +83,8 @@ uniform vec3 size;
 varying vec3 vNormal;
 varying vec2 vUv;
 void main() {
-  float share = joint.w / 255.0;
-  mat4 skin = bones[int(joint.x)] * (1.0 - share) + bones[int(joint.y)] * share;
+  mat4 skin = bones[int(joint.x)] * weight.x + bones[int(joint.y)] * weight.y
+    + bones[int(joint.z)] * weight.z + bones[int(joint.w)] * weight.w;
   vNormal = mat3(skin) * normal;
   vUv = uv;
   gl_Position = viewProjection * skin * vec4(offset + position * size, 1.0);
@@ -141,6 +142,7 @@ export const createRenderer = (canvas) => {
         ['normal', 3, gl.BYTE, true, 8],
         ['uv', 2, gl.UNSIGNED_SHORT, true, 12],
         ['joint', 4, gl.UNSIGNED_BYTE, false, 16],
+        ['weight', 4, gl.UNSIGNED_BYTE, true, 20],
       ];
       for (const [name, length, type, normalized, start] of layout) {
         const location = gl.getAttribLocation(program, name);

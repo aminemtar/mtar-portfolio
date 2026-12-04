@@ -2,9 +2,12 @@
  * The brain: decides where to walk, what to look at and what to say.
  * Runs one animation loop and writes straight to the DOM, so React never re-renders per frame.
  */
-import { NECK_YAW, solvePose } from './character';
+import { CYCLE_SECONDS, NECK_YAW, STRIDE_METRES, solvePose } from './character';
 import { createRenderer, loadModel } from './gl';
 import { SECTIONS, describe } from './lines';
+
+/* The camera shows this many metres from the top of the canvas to the bottom. */
+const VIEW_METRES = 1.86;
 
 const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
 const damp = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-rate * dt));
@@ -168,12 +171,16 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
     if (x === null || still) x = targetX;
 
     const gap = targetX - x;
-    const speed = clamp(gap * 3, -size.h * 2.4, size.h * 2.4);
+    const speed = clamp(gap * 3, -size.h * 1.35, size.h * 1.35);
     x += speed * dt;
     const travelling = !still && Math.abs(gap) > 6;
     const strolling = !still && time - scrolledAt < 0.18;
     pose.walk = damp(pose.walk, travelling || strolling ? 1 : 0, 9, dt);
-    const cadence = travelling ? clamp(Math.abs(speed) / (size.h * 0.09), 6, 11.5) : 7.5;
+    // Match the steps to the ground covered, so the feet do not skate.
+    const stridePixels = (STRIDE_METRES / VIEW_METRES) * size.h;
+    const cadence = travelling
+      ? clamp((Math.abs(speed) / stridePixels) * 2 * Math.PI, 4.5, 10.5)
+      : (2 * Math.PI) / CYCLE_SECONDS;
     if (pose.walk > 0.02) pose.phase += cadence * dt;
     const heading = travelling ? Math.sign(gap) : scrollDirection;
 
