@@ -96,7 +96,8 @@ export const translations = {
       {
         title: 'Smart Conseil — Mobile Suite',
         // iconSlug: 'flutter',
-        iconImage: publicAsset('smart.png'),
+        id: 'smart',
+        iconImage: publicAsset('logos/smart.png'),
         iconColor: '02569B',
         date: 'Apr 2025 — Apr 2026',
         type: 'Mobile · Client',
@@ -137,7 +138,8 @@ export const translations = {
 
       {
         title: 'Orange Tunisia — Full-Stack Mobile & Web Platform',
-        iconImage: publicAsset('orange.png'),
+        id: 'orange',
+        iconImage: publicAsset('logos/orange.png'),
         date: 'Feb 2024 — Aug 2024',
         type: 'iOS · Android · Web · Backend',
         text: 'Contributed to a digital platform serving the 7 Orange Digital Center Clubs across Tunisian universities, featuring native iOS (SwiftUI) and Android (Kotlin, Jetpack Compose) apps, a React web interface, and a Node.js/Express backend with MongoDB.',
@@ -161,7 +163,8 @@ export const translations = {
 
       {
         title: 'Ooredoo Tunisia — SMS Script Manager',
-        iconImage: publicAsset('ooredo.jpeg'),
+        id: 'ooredoo',
+        iconImage: publicAsset('logos/ooredoo.png'),
         date: 'Jun 2023 — Aug 2023',
         type: 'Full-stack Developer · Internship',
         text: 'Web application to manage SMS scripts. Angular frontend + Spring Boot REST API, authentication and role-based access via Spring Security. Optimised PostgreSQL queries and the data access layer, cutting data retrieval time by 15%.',
@@ -182,7 +185,8 @@ export const translations = {
 
       {
         title: 'Cloud Monsters — Edu Platform',
-        iconImage: publicAsset('cloud.jpeg'),
+        id: 'cloud',
+        iconImage: publicAsset('logos/cloud.png'),
         date: 'Jun 2022 — Jul 2022',
         type: 'Web Developer · Internship',
         text: "Interactive educational web platform in ReactJS that gamifies children's books. Managed users, books, levels and content through Firebase (auth, real-time DB, storage).",
@@ -203,7 +207,8 @@ export const translations = {
 
       {
         title: 'DevOps Pipeline',
-        iconImage: publicAsset('esprit.jpeg'),
+        id: 'devops',
+        iconImage: publicAsset('logos/esprit.png'),
         iconColor: '2496ED',
         date: 'Sept 2023 — Jan 2024',
         type: 'Academic',
@@ -228,7 +233,8 @@ export const translations = {
 
       {
         title: 'Artie — Robot Control',
-        iconImage: publicAsset('esprit.jpeg'),
+        id: 'artie',
+        iconImage: publicAsset('logos/esprit.png'),
         iconColor: '5FA04E',
         date: 'Jan 2023 — Jun 2023',
         type: 'Academic · Team',
@@ -250,7 +256,8 @@ export const translations = {
 
       {
         title: 'Clothy — Smart Wardrobe',
-        iconImage: publicAsset('esprit.jpeg'),
+        id: 'clothy',
+        iconImage: publicAsset('logos/esprit.png'),
         iconColor: 'F05138',
         date: 'Sept 2022 — Apr 2023',
         type: 'Academic · Mobile',
@@ -433,7 +440,8 @@ export const translations = {
         title: 'Smart Conseil — Suite Mobile',
         // iconSlug: 'flutter',
         iconColor: '02569B',
-        iconImage: publicAsset('smart.png'),
+        id: 'smart',
+        iconImage: publicAsset('logos/smart.png'),
         date: 'Avr 2025 — Avr 2026',
         type: 'Mobile · Client',
         text: "Développement de 6 applications mobiles pour le secteur éducatif : 4 multiplateformes Flutter (Android + iOS) et 2 natives Android (Kotlin & Java). 2 applications publiées sur le Google Play Store et 2 sur l'App Store.",
@@ -473,7 +481,8 @@ export const translations = {
 
       {
         title: 'Orange Tunisie — Plateforme Mobile & Web',
-        iconImage: publicAsset('orange.png'),
+        id: 'orange',
+        iconImage: publicAsset('logos/orange.png'),
         date: 'Fév 2024 — Août 2024',
         type: 'iOS · Android · Web · Backend',
         text: "Contribution à une plateforme numérique desservant les 7 Clubs Orange Digital Center dans les universités tunisiennes : apps iOS (SwiftUI), Android (Kotlin, Jetpack Compose), web React et backend Node.js/Express + MongoDB.",
@@ -497,7 +506,8 @@ export const translations = {
 
       {
         title: 'Ooredoo Tunisie — Gestionnaire de scripts SMS',
-        iconImage: publicAsset('ooredo.jpeg'),
+        id: 'ooredoo',
+        iconImage: publicAsset('logos/ooredoo.png'),
         date: 'Juin 2023 — Août 2023',
         type: 'Développeur Web Full-stack · Stage',
         text: "Application web de gestion de scripts SMS. Frontend Angular + API REST Spring Boot, authentification et contrôle d'accès par rôles avec Spring Security. Optimisation des requêtes PostgreSQL (-15% sur le temps de récupération).",
@@ -518,7 +528,8 @@ export const translations = {
 
       {
         title: 'Cloud Monsters — Plateforme éducative',
-        iconImage: publicAsset('cloud.jpeg'),
+        id: 'cloud',
+        iconImage: publicAsset('logos/cloud.png'),
         date: 'Juin 2022 — Juil 2022',
         type: 'Développeur Web · Stage',
         text: "Plateforme éducative interactive en ReactJS qui gamifie les livres pour enfants. Gestion des utilisateurs, livres, niveaux et contenus via Firebase (auth, base temps réel, stockage).",
@@ -541,7 +552,8 @@ export const translations = {
         title: 'Pipeline DevOps',
         // iconSlug: 'docker',
         iconColor: '2496ED',
-        iconImage: publicAsset('esprit.jpeg'),
+        id: 'devops',
+        iconImage: publicAsset('logos/esprit.png'),
         date: 'Sept 2023 — Jan 2024',
         type: 'Académique',
         text: "Pipeline CI/CD moderne avec Jenkins, Docker, Grafana et Prometheus. Frontend Angular connecté à un backend Spring Boot, avec tests automatisés et infrastructure as code.",
@@ -567,7 +579,8 @@ export const translations = {
         title: 'Artie — Contrôle de robot',
         // iconSlug: 'nodedotjs',
         iconColor: '5FA04E',
-        iconImage: publicAsset('esprit.jpeg'),
+        id: 'artie',
+        iconImage: publicAsset('logos/esprit.png'),
         date: 'Jan 2023 — Juin 2023',
         type: 'Académique · Équipe',
         text: "Dashboard React et backend Node.js pour gérer les utilisateurs et piloter un robot, plus une application Flutter pour contrôler le robot et convertir des images en GCode.",
@@ -590,7 +603,8 @@ export const translations = {
         title: 'Clothy — Garde-robe intelligente',
         // iconSlug: 'swift',
         iconColor: 'F05138',
-        iconImage: publicAsset('esprit.jpeg'),
+        id: 'clothy',
+        iconImage: publicAsset('logos/esprit.png'),
         date: 'Sept 2022 — Avr 2023',
         type: 'Académique · Mobile',
         text: "Application de planification de tenues avec reconnaissance d'images (Core ML, TensorFlow) et chat en temps réel via WebSockets. Développée avec SwiftUI, Kotlin, Node.js et MongoDB.",

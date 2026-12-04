@@ -1,6 +1,7 @@
 import React from 'react';
 import { useT } from '../../context/LanguageContext';
 import { useReveal } from '../../hooks/useReveal';
+import { LOGOS } from '../../data/brands';
 
 export const Education = () => {
     const { t } = useT();
@@ -13,9 +14,9 @@ export const Education = () => {
                 <div className="edu-card">
                     <span className="section-tag">{t.sections.eduTag}</span>
                     <h2 className="section-title">{t.sections.eduTitle}</h2>
-                    <div className="edu-entry" style={{ marginBottom: '1rem' }}>
-                        <div className="edu-badge">
-                            <img src={`${import.meta.env.BASE_URL}esprit.jpeg`} alt="ESPRIT" />
+                    <div className="edu-entry edu-entry-main" style={{ marginBottom: '1rem' }}>
+                        <div className="edu-logo">
+                            <img src={LOGOS.esprit} alt="ESPRIT" />
                         </div>
                         <div>
                             <h3 className="edu-school">{esprit.school}</h3>
@@ -24,7 +25,12 @@ export const Education = () => {
                         </div>
                     </div>
                     <div className="edu-entry">
-                        <div className="edu-badge">🏫</div>
+                        <div className="edu-badge" aria-hidden="true">
+                            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+                                <path d="M22 9L12 4 2 9l10 5 10-5z" />
+                                <path d="M6 11.5V17c3 2.5 9 2.5 12 0v-5.5M22 9v6" />
+                            </svg>
+                        </div>
                         <div>
                             <h3 className="edu-school">{lycee.school}</h3>
                             <p className="edu-program">{lycee.program}</p>

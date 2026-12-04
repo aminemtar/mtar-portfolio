@@ -1,7 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { useT } from '../../context/LanguageContext';
 import { useReveal } from '../../hooks/useReveal';
-import { ProjectIcon } from '../ui/ProjectIcon';
+import { ProjectCover } from '../ui/ProjectCover';
 import { ProjectModal } from '../ui/ProjectModal';
 
 /* ============================================================
@@ -115,22 +115,10 @@ const ProjectCard = ({ project, index, onOpen, galleryLabel }) => {
                 onMouseMove={onMove}
                 onMouseLeave={onLeave}
             >
-                {/* Top visual with icon from CDN */}
+                {/* Top visual */}
                 <div className="project-top" style={{ background: project.tint }}>
+                    <ProjectCover id={project.id} title={project.title} />
                     <div className="project-badge">{project.type}</div>
-                    <div className="project-icon-wrap">
-                        {project.iconImage || project.iconSlug ? (
-                            <ProjectIcon
-                                slug={project.iconSlug}
-                                image={project.iconImage}
-                                color={project.iconColor}
-                                size={project.iconImage ? 72 : 56}
-                                alt={project.title}
-                            />
-                        ) : (
-                            <span className="project-emoji">{project.emoji}</span>
-                        )}
-                    </div>
                     <div className="project-num">{String(index + 1).padStart(2, '0')}</div>
                 </div>
 
