@@ -40,10 +40,12 @@ const StorePill = ({ type, href, label }) => {
 export const ProjectModal = ({ project, onClose }) => {
     const [activeImg, setActiveImg] = useState(0);
     const { t } = useT();
+    const [zoom, setZoom] = useState(null);
 
     // Reset active image when project changes
     useEffect(() => {
         setActiveImg(0);
+        setZoom(null);
     }, [project]);
 
     // Escape key + body scroll lock
@@ -98,7 +100,20 @@ export const ProjectModal = ({ project, onClose }) => {
                     {/* ===== BODY ===== */}
                     <div className="modal-body">
                         {/* Gallery OR fallback gradient */}
-                        {hasGallery ? (
+                        {hasGallery && project.shots === 'phones' ? (
+                            <div className="showcase" style={{ background: project.tint }}>
+                                {project.gallery.map((img, i) => (
+                                    <button
+                                        key={img}
+                                        className={`showcase-phone ${zoom === i ? 'zoomed' : ''}`}
+                                        onClick={() => setZoom(zoom === i ? null : i)}
+                                        aria-label={`View screenshot ${i + 1}`}
+                                    >
+                                        <img src={img} alt={`${project.title} ${i + 1}`} />
+                                    </button>
+                                ))}
+                            </div>
+                        ) : hasGallery ? (
                             <div className="modal-gallery">
                                 <div className="modal-gallery-main">
                                     <img src={project.gallery[activeImg]} alt={project.title} />

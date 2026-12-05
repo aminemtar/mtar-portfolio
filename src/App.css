@@ -3184,3 +3184,20 @@ body {
 @media (min-width: 1280px) and (max-width: 1599px) {
   .hero .hero-card { right: 13rem; width: 330px; }
 }
+
+/* ---------- Phone screenshots: card strip and modal showcase ---------- */
+.phone-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; padding: 14px 14px 0; border-radius: 18px; overflow: hidden; }
+.phone-strip img { display: block; width: 100%; aspect-ratio: 851 / 1849; object-fit: cover; border: 3px solid #14122b; border-bottom: 0; border-radius: 15px 15px 0 0; margin-bottom: -22%; box-shadow: 0 10px 22px rgba(40, 25, 90, .22); transition: transform .45s cubic-bezier(.2, .8, .2, 1); }
+.phone-strip img:nth-child(even) { transform: translateY(14px); }
+.project:hover .phone-strip img { transform: translateY(-6px); }
+.project:hover .phone-strip img:nth-child(even) { transform: translateY(6px); }
+.showcase { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; padding: 24px 18px; border-radius: 22px; margin-bottom: 28px; }
+.showcase-phone { padding: 0; border: 4px solid #14122b; border-radius: 24px; overflow: hidden; background: #14122b; cursor: zoom-in; box-shadow: 0 18px 34px rgba(40, 25, 90, .25); transition: transform .35s ease; }
+.showcase-phone:nth-child(even) { transform: translateY(14px); }
+.showcase-phone:hover { transform: translateY(-4px); }
+.showcase-phone img { display: block; width: 100%; height: auto; border-radius: 19px; }
+.showcase-phone.zoomed { grid-column: 1 / -1; grid-row: 1; justify-self: center; width: min(340px, 100%); transform: none; cursor: zoom-out; }
+@media (max-width: 640px) {
+  .showcase { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 14px 12px 26px; }
+  .phone-strip { gap: 7px; padding: 10px 10px 0; }
+}

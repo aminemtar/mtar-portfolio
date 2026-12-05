@@ -270,13 +270,14 @@ export const translations = {
         date: 'Sept 2022 — Apr 2023',
         type: 'Academic · Mobile',
         text: 'Outfit planning app with image recognition (Core ML, TensorFlow) and real-time chat over WebSockets. Built with SwiftUI, Kotlin, Node.js and MongoDB.',
-        longDescription: 'Designed and built a smart wardrobe assistant to help users plan outfits. Mobile apps in SwiftUI (iOS) and Kotlin (Android) with on-device image recognition using Core ML and TensorFlow to identify clothing items. Real-time chat powered by WebSockets, backed by a Node.js + MongoDB backend.',
+        longDescription: 'Designed and built a smart wardrobe assistant to help users plan outfits. Mobile apps in SwiftUI (iOS) and Kotlin (Android) with on-device image recognition using Core ML and TensorFlow to identify clothing items. Real-time chat powered by WebSockets, backed by a Node.js + MongoDB backend. The screens shown here are a 2026 visual refresh of the app UI.',
         features: [
           'On-device image recognition (Core ML + TensorFlow)',
           'Real-time chat via WebSockets',
           'iOS + Android native apps',
           'Node.js + MongoDB backend',
         ],
+        shots: 'phones',
         gallery: [
           projectAsset('clothy-1.jpeg'),
           projectAsset('clothy-2.jpeg'),
@@ -622,13 +623,14 @@ export const translations = {
         date: 'Sept 2022 — Avr 2023',
         type: 'Académique · Mobile',
         text: "Application de planification de tenues avec reconnaissance d'images (Core ML, TensorFlow) et chat en temps réel via WebSockets. Développée avec SwiftUI, Kotlin, Node.js et MongoDB.",
-        longDescription: "Conception et développement d'un assistant de garde-robe intelligent pour aider les utilisateurs à planifier leurs tenues. Applications mobiles en SwiftUI (iOS) et Kotlin (Android) avec reconnaissance d'images embarquée via Core ML et TensorFlow pour identifier les vêtements. Chat en temps réel propulsé par WebSockets, sur un backend Node.js + MongoDB.",
+        longDescription: "Conception et développement d'un assistant de garde-robe intelligent pour aider les utilisateurs à planifier leurs tenues. Applications mobiles en SwiftUI (iOS) et Kotlin (Android) avec reconnaissance d'images embarquée via Core ML et TensorFlow pour identifier les vêtements. Chat en temps réel propulsé par WebSockets, sur un backend Node.js + MongoDB. Les écrans présentés sont une refonte visuelle de l’interface réalisée en 2026.",
         features: [
           "Reconnaissance d'images embarquée (Core ML + TensorFlow)",
           'Chat en temps réel via WebSockets',
           'Apps natives iOS + Android',
           'Backend Node.js + MongoDB',
         ],
+        shots: 'phones',
         gallery: [
           projectAsset('clothy-1.jpeg'),
           projectAsset('clothy-2.jpeg'),

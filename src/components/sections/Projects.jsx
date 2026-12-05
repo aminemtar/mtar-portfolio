@@ -40,8 +40,20 @@ const StorePill = ({ type, href, label }) => {
 /* ============================================================
    MiniGallery — 3 thumbnails + "+N" more tile
    ============================================================ */
-const MiniGallery = ({ images, tint, label }) => {
+const MiniGallery = ({ images, tint, label, phones }) => {
     if (!images || images.length === 0) return null;
+
+    if (phones) {
+        return (
+            <div className="project-gallery-preview">
+                <div className="phone-strip" style={{ background: tint }}>
+                    {images.slice(0, 4).map((img) => (
+                        <img key={img} src={img} alt="" loading="lazy" />
+                    ))}
+                </div>
+            </div>
+        );
+    }
 
     const preview = images.slice(0, 3);
     const extra = Math.max(0, images.length - 3);
@@ -139,6 +151,7 @@ const ProjectCard = ({ project, index, onOpen, galleryLabel, viewLabel }) => {
                         <MiniGallery
                             images={project.gallery}
                             tint={project.tint}
+                            phones={project.shots === 'phones'}
                             label={galleryLabel || 'Screenshots'}
                         />
                     )}
