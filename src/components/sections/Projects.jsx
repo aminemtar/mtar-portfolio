@@ -89,7 +89,7 @@ const MiniGallery = ({ images, tint, label, phones }) => {
 /* ============================================================
    ProjectCard
    ============================================================ */
-const ProjectCard = ({ project, index, onOpen, galleryLabel, viewLabel }) => {
+const ProjectCard = ({ project, index, delay = 0, onOpen, galleryLabel, viewLabel }) => {
     const [ref, visible] = useReveal();
     const cardRef = useRef(null);
     const [style, setStyle] = useState({});
@@ -108,13 +108,13 @@ const ProjectCard = ({ project, index, onOpen, galleryLabel, viewLabel }) => {
     const onLeave = () => setStyle({ transform: 'perspective(1200px)' });
 
     const hasStores = Array.isArray(project.stores) && project.stores.length > 0;
-    const hasGallery = Array.isArray(project.gallery) && project.gallery.length > 0;
+    const hasGallery = project.cardGallery !== false && Array.isArray(project.gallery) && project.gallery.length > 0;
 
     return (
         <article
             ref={ref}
             className={`project ${visible ? 'project-visible' : ''} ${hasStores ? 'project-featured' : ''}`}
-            style={{ transitionDelay: `${index * 100}ms` }}
+            style={{ transitionDelay: `${delay * 100}ms` }}
             onClick={() => onOpen(project)}
             role="button"
             tabIndex={0}
@@ -129,7 +129,7 @@ const ProjectCard = ({ project, index, onOpen, galleryLabel, viewLabel }) => {
             >
                 {/* Top visual */}
                 <div className="project-top" style={{ background: project.tint }}>
-                    <ProjectCover id={project.id} title={project.title} />
+                    <ProjectCover id={project.id} title={project.title} chips={project.chips} />
                     <div className="project-badge">{project.type}</div>
                     <div className="project-num">{String(index + 1).padStart(2, '0')}</div>
                 </div>
@@ -198,6 +198,14 @@ const ProjectCard = ({ project, index, onOpen, galleryLabel, viewLabel }) => {
 /* ============================================================
    Projects section
    ============================================================ */
+/* lead: first card runs full width, the rest follow underneath. trio: equal cards. */
+const GROUPS = [
+    { id: 'products', layout: 'lead' },
+    { id: 'work', layout: 'lead lead-three' },
+    { id: 'lab', layout: 'trio' },
+    { id: 'school', layout: 'trio' },
+];
+
 export const Projects = () => {
     const { t } = useT();
     const [ref, visible] = useReveal();
@@ -212,18 +220,32 @@ export const Projects = () => {
                     <p className="section-sub">{t.sections.workSub}</p>
                 </div>
 
-                <div className="projects-grid">
-                    {t.projects.map((p, i) => (
-                        <ProjectCard
-                            key={p.title}
-                            project={p}
-                            index={i}
-                            onOpen={setActiveProject}
-                            galleryLabel={t.sections.galleryLabel}
-                            viewLabel={t.sections.viewDetails}
-                        />
-                    ))}
-                </div>
+                {GROUPS.map((group) => {
+                    const items = t.projects.filter((p) => p.group === group.id);
+                    const [name, note] = t.sections.groups[group.id];
+                    return (
+                        <div key={group.id} className="project-group">
+                            <div className="group-head">
+                                <h3 className="group-name">{name}</h3>
+                                <span className="group-note">{note}</span>
+                                <span className="group-count">{String(items.length).padStart(2, '0')}</span>
+                            </div>
+                            <div className={`projects-grid grid-${group.layout}`}>
+                                {items.map((p) => (
+                                    <ProjectCard
+                                        key={p.id}
+                                        project={p}
+                                        index={t.projects.indexOf(p)}
+                                        delay={items.indexOf(p)}
+                                        onOpen={setActiveProject}
+                                        galleryLabel={t.sections.galleryLabel}
+                                        viewLabel={t.sections.viewDetails}
+                                    />
+                                ))}
+                            </div>
+                        </div>
+                    );
+                })}
             </section>
 
             {activeProject && (

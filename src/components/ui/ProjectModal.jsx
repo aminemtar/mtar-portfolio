@@ -187,6 +187,14 @@ export const ProjectModal = ({ project, onClose }) => {
                             </div>
                         )}
 
+                        {project.repo && (
+                            <div className="modal-section">
+                                <a className="repo-link" href={project.repo} target="_blank" rel="noopener noreferrer">
+                                    {t.sections.viewCode} ↗
+                                </a>
+                            </div>
+                        )}
+
                         {/* Stores */}
                         {Array.isArray(project.stores) && project.stores.length > 0 && (
                             <div className="modal-section">

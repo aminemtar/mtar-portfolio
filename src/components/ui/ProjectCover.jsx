@@ -2,7 +2,7 @@ import React from 'react';
 import { COVERS, LOGOS } from '../../data/brands';
 
 /* The large visual at the top of a project card: a brand plate for company work, real screens for the rest. */
-export const ProjectCover = ({ id, title }) => {
+export const ProjectCover = ({ id, title, chips }) => {
   const cover = COVERS[id];
   if (!cover) return null;
 
@@ -12,6 +12,25 @@ export const ProjectCover = ({ id, title }) => {
         <div className={`cover-plate cover-plate-${cover.logo}`}>
           <img src={LOGOS[cover.logo]} alt={title} />
         </div>
+      )}
+
+      {cover.kind === 'app' && (
+        <div className="cover-app-body" style={{ '--accent': cover.accent }}>
+          <img className="cover-app-icon" src={cover.icon} alt="" />
+          <div className="cover-app-text">
+            <span className="cover-app-name">{cover.name}</span>
+            <span className="cover-app-chips">
+              {chips?.map((chip) => <i key={chip}>{chip}</i>)}
+            </span>
+          </div>
+        </div>
+      )}
+
+      {cover.kind === 'art' && (
+        <>
+          <img className="cover-art-img" src={cover.image} alt={title} loading="lazy" />
+          {cover.wordmark && <span className="cover-wordmark">{cover.wordmark}</span>}
+        </>
       )}
 
       {cover.kind === 'browser' && (
