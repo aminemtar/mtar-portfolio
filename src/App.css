@@ -3271,3 +3271,4 @@ body {
   .tl-metrics { grid-template-columns: 1fr 1fr; }
 }
 .project-body > .facts { margin-bottom: .9rem; }
+@media (max-width: 480px) { .tl-metrics > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }

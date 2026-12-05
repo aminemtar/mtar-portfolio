@@ -447,7 +447,7 @@ export const translations = {
       {
         role: 'Mobile Application Developer', company: 'Smart Conseil', period: 'Apr 2025 — Apr 2026 · Tunis',
         summary: "Owned mobile delivery for an education product suite, from architecture to store release and production support.",
-        metrics: [["6", "mobile apps built"], ["4 + 2", "Flutter and native Android"], ["2 stores", "Google Play and App Store"]],
+        metrics: [["6", "mobile apps built"], ["4 + 2", "Flutter and native Android"], ["2", "stores: Google Play and App Store"]],
         stack: ["Flutter", "Dart", "Kotlin", "Java", "Django", "OCR / Vision Kit", "GitLab"],
         points: [
           'Developed 6 mobile applications for the education sector: 4 cross-platform Flutter apps and 2 native Android apps (Kotlin & Java).',
@@ -966,7 +966,7 @@ export const translations = {
       {
         role: 'Développeur Mobile', company: 'Smart Conseil', period: 'Avr 2025 — Avr 2026 · Tunis',
         summary: "En charge de la livraison mobile d'une suite éducative, de l'architecture à la publication et au suivi en production.",
-        metrics: [["6", "apps mobiles développées"], ["4 + 2", "Flutter et Android natif"], ["2 stores", "Google Play et App Store"]],
+        metrics: [["6", "apps mobiles développées"], ["4 + 2", "Flutter et Android natif"], ["2", "stores : Google Play et App Store"]],
         stack: ["Flutter", "Dart", "Kotlin", "Java", "Django", "OCR / Vision Kit", "GitLab"],
         points: [
           "Développement de 6 applications mobiles pour le secteur éducatif : 4 multiplateformes Flutter et 2 natives Android (Kotlin & Java).",
