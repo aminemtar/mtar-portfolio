@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { useT } from '../../context/LanguageContext';
 import { useReveal } from '../../hooks/useReveal';
+import { Facts } from '../ui/Facts';
 import { ProjectCover } from '../ui/ProjectCover';
 import { ProjectModal } from '../ui/ProjectModal';
 
@@ -138,6 +139,7 @@ const ProjectCard = ({ project, index, delay = 0, onOpen, galleryLabel, viewLabe
                     <div className="project-date">{project.date}</div>
                     <h3 className="project-title">{project.title}</h3>
                     <p className="project-text">{project.text}</p>
+                    <Facts items={project.facts} />
 
                     {/* Tech stack */}
                     <div className="project-tags">

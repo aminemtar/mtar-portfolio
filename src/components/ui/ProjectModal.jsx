@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ProjectIcon } from './ProjectIcon';
+import { Facts } from './Facts';
 import { useT } from '../../context/LanguageContext';
 
 /* ============================================================
@@ -151,6 +152,8 @@ export const ProjectModal = ({ project, onClose }) => {
                                 )}
                             </div>
                         )}
+
+                        <Facts items={project.facts} />
 
                         {/* Overview */}
                         <div className="modal-section">

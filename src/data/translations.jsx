@@ -82,8 +82,12 @@ export const translations = {
       workSub: 'My own products, client apps shipped to the stores, games and engineering-school work.',
       skillsTag: '02 · Toolkit',
       skillsTitle: <>What I build <em>with</em></>,
+      expSub: 'Four companies, from first internship to shipping mobile apps to the stores.',
+      showAll: 'All responsibilities',
+      showLess: 'Show less',
+      liveApps: 'Live apps',
       expTag: '03 · Experience',
-      expTitle: <>Where I've <em>grown</em></>,
+      expTitle: <>Where I've <em>delivered</em></>,
       eduTag: '04 · Education',
       eduTitle: <>Where I <em>learned</em></>,
       certTag: 'Certifications',
@@ -111,6 +115,7 @@ export const translations = {
       {
         title: "Smart Chef AI",
         id: "smartchef",
+        facts: [["38", "built-in recipes"], ["3", "languages, with RTL"], ["3", "targets: Android, iOS, web"]],
         group: "products",
         iconImage: publicAsset('logos/smartchef.jpg'),
         date: "2026 · In production",
@@ -132,6 +137,7 @@ export const translations = {
       {
         title: "Aura — Fitness, Walk & AI Coach",
         id: "aura",
+        facts: [["302", "exercises offline"], ["3", "languages"], ["GPS", "walk and run tracking"]],
         group: "products",
         iconImage: publicAsset('logos/aura.jpg'),
         date: "2026 · In development",
@@ -155,6 +161,7 @@ export const translations = {
       {
         title: "DocuMind AI — Document Analyzer",
         id: "documind",
+        facts: [["4", "file formats read"], ["OCR", "runs on the device"], ["3", "languages"]],
         group: "products",
         iconImage: publicAsset('logos/documind.jpg'),
         date: "2026 · In development",
@@ -179,6 +186,7 @@ export const translations = {
         title: 'Smart Conseil — Mobile Suite',
         // iconSlug: 'flutter',
         id: 'smart',
+        facts: [["6", "apps built"], ["2 + 2", "Google Play + App Store"], ["12", "months, to production"]],
         group: 'work',
         iconImage: publicAsset('logos/smart.png'),
         iconColor: '02569B',
@@ -294,6 +302,7 @@ export const translations = {
       {
         title: "Noma: The Last Light",
         id: "noma",
+        facts: [["30", "islands"], ["9", "playable Keepers"], ["3", "languages"]],
         group: "lab",
         iconImage: publicAsset('logos/noma.jpg'),
         date: "2026 · In development",
@@ -437,6 +446,9 @@ export const translations = {
     experience: [
       {
         role: 'Mobile Application Developer', company: 'Smart Conseil', period: 'Apr 2025 — Apr 2026 · Tunis',
+        summary: "Owned mobile delivery for an education product suite, from architecture to store release and production support.",
+        metrics: [["6", "mobile apps built"], ["4 + 2", "Flutter and native Android"], ["2 stores", "Google Play and App Store"]],
+        stack: ["Flutter", "Dart", "Kotlin", "Java", "Django", "OCR / Vision Kit", "GitLab"],
         points: [
           'Developed 6 mobile applications for the education sector: 4 cross-platform Flutter apps and 2 native Android apps (Kotlin & Java).',
           'Published 2 applications on the Google Play Store — full cycle from architecture design to store release and post-release monitoring.',
@@ -448,6 +460,9 @@ export const translations = {
       },
       {
         role: 'Web & Mobile Developer', company: 'Orange Tunisie', period: 'Feb 2024 — Aug 2024 · Tunis',
+        summary: "Built one product across iOS, Android, web and backend for the Orange Digital Center club network.",
+        metrics: [["7", "university clubs served"], ["4", "layers: iOS, Android, web, API"], ["6", "people in the Scrum team"]],
+        stack: ["SwiftUI", "Jetpack Compose", "ReactJS", "Node.js", "MongoDB", "FCM", "CoreData"],
         points: [
           'Developed mobile applications for the 7 Orange Digital Center Clubs across Tunisian universities using SwiftUI (iOS) and Kotlin with Jetpack Compose (Android).',
           'Designed an interactive map of the ODC ecosystem and a custom event calendar to showcase clubs, activities, and events.',
@@ -459,6 +474,9 @@ export const translations = {
       },
       {
         role: 'Web Full-Stack Developer', company: 'Ooredoo Tunisie', period: 'Jun 2023 — Aug 2023 · Tunis',
+        summary: "Shipped a secured internal tool for managing SMS scripts and made its data layer measurably faster.",
+        metrics: [["−15%", "data retrieval time"], ["RBAC", "role-based access control"], ["2", "tiers: Angular and REST API"]],
+        stack: ["Angular", "Spring Boot", "Spring Security", "PostgreSQL", "TypeScript"],
         points: [
           'Developed a web application for managing SMS scripts — Angular frontend + Spring Boot REST API backend.',
           'Implemented authentication and role-based access control with Spring Security.',
@@ -468,6 +486,9 @@ export const translations = {
       },
       {
         role: 'Web Frontend Developer', company: 'Cloud Monsters Tunisia', period: 'Jun 2022 — Jul 2022 · Nabeul',
+        summary: "Turned children's books into an interactive learning game on the web.",
+        metrics: [["4", "content types managed: users, books, levels, content"], ["3", "Firebase services: auth, database, storage"]],
+        stack: ["ReactJS", "JavaScript", "Firebase", "HTML / CSS"],
         points: [
           "Developed an interactive educational web platform in ReactJS that gamifies children's books.",
           'Managed users, books, levels and content through Firebase: authentication, real-time database and storage.',
@@ -577,8 +598,12 @@ export const translations = {
       workSub: "Mes propres produits, des apps clients publiées sur les stores, des jeux et des projets d’école d’ingénieurs.",
       skillsTag: '02 · Boîte à outils',
       skillsTitle: <>Ce avec quoi je <em>construis</em></>,
+      expSub: 'Quatre entreprises, du premier stage à la publication d’applications sur les stores.',
+      showAll: 'Toutes les missions',
+      showLess: 'Réduire',
+      liveApps: 'Apps en ligne',
       expTag: '03 · Expérience',
-      expTitle: <>Là où j'ai <em>évolué</em></>,
+      expTitle: <>Là où j'ai <em>livré</em></>,
       eduTag: '04 · Formation',
       eduTitle: <>Là où j'ai <em>appris</em></>,
       certTag: 'Certifications',
@@ -606,6 +631,7 @@ export const translations = {
       {
         title: "Smart Chef AI",
         id: "smartchef",
+        facts: [["38", "recettes intégrées"], ["3", "langues, dont RTL"], ["3", "cibles : Android, iOS, web"]],
         group: "products",
         iconImage: publicAsset('logos/smartchef.jpg'),
         date: "2026 · En production",
@@ -627,6 +653,7 @@ export const translations = {
       {
         title: "Aura — Sport, marche et coach IA",
         id: "aura",
+        facts: [["302", "exercices hors ligne"], ["3", "langues"], ["GPS", "suivi marche et course"]],
         group: "products",
         iconImage: publicAsset('logos/aura.jpg'),
         date: "2026 · En développement",
@@ -650,6 +677,7 @@ export const translations = {
       {
         title: "DocuMind AI — Analyse de documents",
         id: "documind",
+        facts: [["4", "formats lus"], ["OCR", "sur l’appareil"], ["3", "langues"]],
         group: "products",
         iconImage: publicAsset('logos/documind.jpg'),
         date: "2026 · En développement",
@@ -675,6 +703,7 @@ export const translations = {
         // iconSlug: 'flutter',
         iconColor: '02569B',
         id: 'smart',
+        facts: [["6", "apps développées"], ["2 + 2", "Google Play + App Store"], ["12", "mois, jusqu’en production"]],
         group: 'work',
         iconImage: publicAsset('logos/smart.png'),
         date: 'Avr 2025 — Avr 2026',
@@ -789,6 +818,7 @@ export const translations = {
       {
         title: "Noma : La Dernière Lueur",
         id: "noma",
+        facts: [["30", "îles"], ["9", "Veilleurs jouables"], ["3", "langues"]],
         group: "lab",
         iconImage: publicAsset('logos/noma.jpg'),
         date: "2026 · En développement",
@@ -935,6 +965,9 @@ export const translations = {
     experience: [
       {
         role: 'Développeur Mobile', company: 'Smart Conseil', period: 'Avr 2025 — Avr 2026 · Tunis',
+        summary: "En charge de la livraison mobile d'une suite éducative, de l'architecture à la publication et au suivi en production.",
+        metrics: [["6", "apps mobiles développées"], ["4 + 2", "Flutter et Android natif"], ["2 stores", "Google Play et App Store"]],
+        stack: ["Flutter", "Dart", "Kotlin", "Java", "Django", "OCR / Vision Kit", "GitLab"],
         points: [
           "Développement de 6 applications mobiles pour le secteur éducatif : 4 multiplateformes Flutter et 2 natives Android (Kotlin & Java).",
           "Publication de 2 applications sur le Google Play Store — cycle complet de la conception d'architecture à la mise en production et au suivi.",
@@ -946,6 +979,9 @@ export const translations = {
       },
       {
         role: 'Développeur Web & Mobile', company: 'Orange Tunisie', period: 'Fév 2024 — Août 2024 · Tunis',
+        summary: "Un même produit construit sur iOS, Android, web et backend pour le réseau des clubs Orange Digital Center.",
+        metrics: [["7", "clubs universitaires"], ["4", "couches : iOS, Android, web, API"], ["6", "personnes dans l’équipe Scrum"]],
+        stack: ["SwiftUI", "Jetpack Compose", "ReactJS", "Node.js", "MongoDB", "FCM", "CoreData"],
         points: [
           "Développement d'applications mobiles natives pour les 7 Clubs Orange Digital Center dans les universités tunisiennes, avec SwiftUI (iOS) et Kotlin / Jetpack Compose (Android).",
           "Conception d'un calendrier d'événements personnalisé et d'une carte interactive de l'écosystème ODC et de ses clubs.",
@@ -957,6 +993,9 @@ export const translations = {
       },
       {
         role: 'Développeur Web Full-Stack', company: 'Ooredoo Tunisie', period: 'Juin 2023 — Août 2023 · Tunis',
+        summary: "Livraison d'un outil interne sécurisé de gestion de scripts SMS, avec une couche de données mesurablement plus rapide.",
+        metrics: [["−15%", "temps de récupération"], ["RBAC", "contrôle d’accès par rôles"], ["2", "couches : Angular et API REST"]],
+        stack: ["Angular", "Spring Boot", "Spring Security", "PostgreSQL", "TypeScript"],
         points: [
           "Développement d'une application web de gestion de scripts SMS — frontend Angular + backend API REST Spring Boot.",
           "Mise en place de l'authentification et du contrôle d'accès par rôles avec Spring Security.",
@@ -966,6 +1005,9 @@ export const translations = {
       },
       {
         role: 'Développeur Web Frontend', company: 'Cloud Monsters Tunisia', period: 'Juin 2022 — Juil 2022 · Nabeul',
+        summary: "Des livres pour enfants transformés en jeu éducatif interactif sur le web.",
+        metrics: [["4", "types gérés : utilisateurs, livres, niveaux, contenus"], ["3", "services Firebase : auth, base, stockage"]],
+        stack: ["ReactJS", "JavaScript", "Firebase", "HTML / CSS"],
         points: [
           "Développement d'une plateforme éducative interactive en ReactJS qui gamifie les livres pour enfants.",
           "Gestion des utilisateurs, livres, niveaux et contenus via Firebase : authentification, base de données temps réel et stockage.",
