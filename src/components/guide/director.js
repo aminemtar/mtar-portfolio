@@ -62,7 +62,7 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
       }),
     );
     bubbleUntil = time + 6;
-    talkUntil = time + 3.6;
+    talkUntil = time + 4.6;
   };
 
   const setFocus = (element) => {
@@ -71,7 +71,7 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
     focus = element;
     focus?.setAttribute('data-guide-focus', '');
     focusSince = time;
-    pointUntil = element ? time + 1.9 : 0;
+    pointUntil = element ? time + 3.2 : 0;
   };
 
   const visibleItems = () => {
@@ -217,6 +217,7 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
     const pointing = standing && !waving && look && section.id !== 'hero' && time < pointUntil;
     const talking = standing && !waving && !pointing && time < talkUntil;
     if (look && pose.point < 0.05 && pose.talk < 0.05) pose.pointSide = look.x > eyeLevel.x ? 1 : -1;
+    if (pointing) pose.lift = damp(pose.lift ?? 0, clamp((eyeLevel.y - look.y) / (vh * 0.5), -0.3, 1), 4, dt);
     pose.wave = damp(pose.wave, waving ? 1 : 0, 7, dt);
     pose.point = damp(pose.point, pointing ? 1 : 0, 6, dt);
     pose.talk = damp(pose.talk, talking ? 1 : 0, 5, dt);

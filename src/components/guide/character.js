@@ -11,8 +11,8 @@ const SPINE = bone('Spine2');
 const NECK = bone('Neck');
 const HEAD = bone('Head');
 const ARMS = [
-  [bone('LeftArm'), bone('LeftForeArm'), 1],
-  [bone('RightArm'), bone('RightForeArm'), -1],
+  [bone('LeftArm'), bone('LeftForeArm'), bone('LeftHand'), 1],
+  [bone('RightArm'), bone('RightForeArm'), bone('RightHand'), -1],
 ];
 
 /* Seconds and metres covered by one full walk cycle (two steps). */
@@ -31,6 +31,10 @@ const axis = (i, angle) => {
   const q = [0, 0, 0, Math.cos(angle / 2)];
   q[i] = Math.sin(angle / 2);
   return q;
+};
+const around = (direction, angle) => {
+  const s = Math.sin(angle / 2) / Math.hypot(...direction);
+  return [direction[0] * s, direction[1] * s, direction[2] * s, Math.cos(angle / 2)];
 };
 const product = (a, b) => [
   a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1],
@@ -71,11 +75,8 @@ const stride = (phase, amount) => {
 
 /*
  * pose: { time, phase, walk, bodyYaw, headYaw, headPitch, hop,
- *         wave, talk, point, pointSide }
+ *         wave, talk, point, pointSide, lift }
  * Returns one skinning matrix per bone.
- *
- * Gestures only swing the arms forward and back. The scan's sleeves were joined to
- * the jacket, so raising them sideways would open gaps.
  */
 export const solvePose = (o) => {
   const { offset, rotations: q } = stride(o.phase, o.walk);
@@ -91,21 +92,28 @@ export const solvePose = (o) => {
   add(NECK, product(axis(1, yaw * 0.4), axis(0, pitch * 0.4)));
   add(HEAD, product(axis(1, yaw * 0.6), axis(0, pitch * 0.6)));
 
-  for (const [arm, forearm, side] of ARMS) {
+  for (const [arm, forearm, hand, side] of ARMS) {
     add(arm, axis(0, 0.012 * breath * side));
-    const gesture = (amount, shoulder, elbow) => {
+    const along = clip.pivots[hand].map((v, k) => v - clip.pivots[forearm][k]);
+    // shoulder: forward raise, out: away from the body, elbow: bend, turn: palm upward
+    const gesture = (amount, shoulder, out, elbow, turn) => {
       if (amount <= 0) return;
-      q[arm] = blend(q[arm], axis(0, shoulder), amount);
-      q[forearm] = blend(q[forearm], axis(0, elbow), amount);
+      const upper = product(axis(2, side * out), axis(0, shoulder));
+      const lower = product(axis(0, elbow), around(along, -side * turn * 0.55));
+      q[arm] = blend(q[arm], upper, amount);
+      q[forearm] = blend(q[forearm], lower, amount);
+      q[hand] = blend(q[hand], around(along, -side * turn * 0.45), amount);
     };
     // Explaining: forearms come up and move with the words.
     const lead = side === o.pointSide ? 1 : 0.45;
     const beat = Math.sin(o.time * 4 + (side > 0 ? 0 : 1.9));
-    gesture(o.talk * lead, -0.12 - 0.03 * beat, -0.7 - 0.16 * beat);
-    // Presenting a card: the near arm reaches forward, toward where the body faces.
-    if (side === o.pointSide) gesture(o.point, -0.5, -0.5);
-    // Waving: right hand up by the shoulder, rocking from the elbow.
-    if (side === -1) gesture(o.wave, -0.5, -1.45 + 0.26 * Math.sin(o.time * 9));
+    gesture(o.talk * lead, -0.3 - 0.05 * beat, 0.12, -1.05 - 0.18 * beat, 0.8);
+    // Presenting a card: the near arm comes up high, open palm toward what he is showing.
+    if (side === o.pointSide) {
+      gesture(o.point, -1.22 - 0.35 * (o.lift ?? 0), 0.34, -0.9 + 0.2 * (o.lift ?? 0), 1.4);
+    }
+    // Waving: right hand up beside the head, rocking from the elbow.
+    if (side === -1) gesture(o.wave, -0.7, 0.5 + 0.16 * Math.sin(o.time * 9), -1.9, 0);
   }
 
   const root = compose([0, o.hop, 0], [0, o.bodyYaw, 0], [1, 1, 1]);
