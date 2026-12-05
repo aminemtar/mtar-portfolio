@@ -47,7 +47,7 @@ export const SECTIONS = [
   { id: 'hero', selector: '.hero', side: 1, items: '.hero-title, .avatar-wrap, .hero-top' },
   { id: 'work', selector: '#work', side: -1, items: '.project' },
   { id: 'skills', selector: '#skills', side: 1, items: '.skill-card' },
-  { id: 'experience', selector: '#experience', side: -1, items: '.tl-card' },
+  { id: 'experience', selector: '#experience', side: 1, items: '.tl-card' },
   { id: 'education', selector: '#education', side: 1, items: '.edu-entry, .cert-row' },
   { id: 'contact', selector: '#contact', side: -1, items: '.email-pill, .chip' },
 ];

@@ -3272,3 +3272,4 @@ body {
 }
 .project-body > .facts { margin-bottom: .9rem; }
 @media (max-width: 480px) { .tl-metrics > div:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 1101px) { #experience .timeline { max-width: min(1040px, calc(100% - 16rem)); } }
