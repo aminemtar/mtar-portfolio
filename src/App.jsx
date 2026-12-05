@@ -10,6 +10,7 @@ import { Guide } from './components/guide/Guide';
 
 // Sections
 import { Hero } from './components/sections/Hero';
+import { Highlights } from './components/sections/Highlights';
 import { Marquee } from './components/sections/Marquee';
 import { Projects } from './components/sections/Projects';
 import { Skills } from './components/sections/Skills';
@@ -28,6 +29,7 @@ function App() {
         <ProgressBar />
         <Navbar />
         <Hero />
+        <Highlights />
         <Marquee />
         <Projects />
         <Skills />

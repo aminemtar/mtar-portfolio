@@ -163,6 +163,9 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
     const rect = el?.getBoundingClientRect();
     const progress = rect ? clamp((vh * 0.55 - rect.top) / rect.height, 0, 1) : 0;
     const narrow = vw < 760;
+    // On phones the first screen belongs to the pitch and buttons: he walks in once the visitor scrolls.
+    const away = narrow && window.scrollY < 120;
+    actor.classList.toggle('is-away', away);
     const zone = vw * (narrow ? 0.14 : 0.1);
     const edge = narrow ? 2 : 14;
     const targetX = section.side < 0
@@ -227,7 +230,7 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
     actor.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
 
     const showBubble = time < bubbleUntil || actor.matches(':hover');
-    bubble.classList.toggle('is-open', showBubble && spoken !== '');
+    bubble.classList.toggle('is-open', !away && showBubble && spoken !== '');
     const width = bubble.offsetWidth;
     const left = clamp(x + size.w / 2 - width / 2, 8, Math.max(8, vw - width - 8));
     bubble.style.transform = `translate3d(${left.toFixed(1)}px, 0, 0)`;

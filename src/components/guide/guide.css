@@ -1,6 +1,8 @@
 /* The walking guide. It sits above content but below the nav and project modal. */
 .guide { --guide-w: 200px; --guide-h: 310px; }
 .guide-actor.is-loading { visibility: hidden; }
+.guide-actor.is-away { visibility: hidden; opacity: 0; }
+.guide-actor { transition: opacity 0.35s; }
 
 .guide-actor {
   position: fixed;

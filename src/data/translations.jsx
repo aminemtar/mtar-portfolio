@@ -33,16 +33,12 @@ export const translations = {
       rolePrefix: 'I work as a',
       desc: (
         <>
-          Software engineer graduated from <strong>ESPRIT</strong> (graduated with
-          distinction), I turn ideas into performant web and mobile applications,
-          from design to production. At <strong>Smart Conseil</strong>, I delivered{' '}
-          <strong>6 mobile applications</strong> (4 in Flutter, 2 in native Android),
-          with <strong>2 published on the Google Play Store and the App Store</strong>,
-          used by real users. I also master <strong>React</strong> and{' '}
-          <strong>Angular</strong>, and I integrate APIs and{' '}
-          <strong>AI features</strong> (OCR, image analysis) to create smarter and
-          more useful products. Rigorous, versatile and impact-driven, I design
-          fast, scalable and user-centered solutions.
+          <strong>ESPRIT</strong> software engineer who takes products from design to
+          release. At <strong>Smart Conseil</strong> I built{' '}
+          <strong>6 mobile apps</strong> (Flutter and native Android), with{' '}
+          <strong>2 published on Google Play and the App Store</strong>. I also work
+          with <strong>React</strong>, <strong>Angular</strong>, APIs and{' '}
+          <strong>AI features</strong> such as OCR.
         </>
       ),
       ctaPrimary: 'See my work',
@@ -66,6 +62,13 @@ export const translations = {
       scroll: 'scroll',
     },
 
+    highlights: [
+      { value: '6', label: 'mobile apps built at Smart Conseil' },
+      { value: '2', label: 'apps published on Google Play and the App Store' },
+      { value: '4', label: 'companies, including Orange and Ooredoo' },
+      { value: '−15%', label: 'data retrieval time at Ooredoo' },
+    ],
+
     sections: {
       workTag: '01 · Selected work',
       workTitle: <>Projects I'm <em>proud</em> of</>,
@@ -80,6 +83,11 @@ export const translations = {
       contactTag: '05 · Contact',
       contactTitle: <>Let's build something <em>together</em></>,
       contactSub: "I'm open to mobile or web development roles — in Tunisia, France, or remote (on-site, hybrid or full-remote). Drop me a line — I usually reply the same day.",
+      viewDetails: 'View details',
+      overview: 'Overview',
+      highlights: 'Highlights',
+      techStack: 'Tech stack',
+      liveStores: 'Live on the stores',
       galleryLabel: 'Screenshots',
     },
 
@@ -374,18 +382,12 @@ export const translations = {
       rolePrefix: 'Je travaille comme',
       desc: (
         <>
-          Ingénieur en informatique diplômé de <strong>l'ESPRIT</strong> (mention{' '}
-          <strong>Excellent</strong>), je transforme des idées en applications web
-          et mobiles performantes, de la conception à la mise en production. Chez{' '}
-          <strong>Smart Conseil</strong>, j'ai livré <strong>6 applications mobiles</strong>{' '}
-          (4 en Flutter, 2 en Android natif), dont <strong>2 publiées sur le Google
-            Play Store et l'App Store</strong>, utilisées par de vrais utilisateurs.
-          Je maîtrise aussi <strong>React</strong> et <strong>Angular</strong>, et
-          j'intègre des API ainsi que des fonctionnalités d'
-          <strong>intelligence artificielle</strong> (OCR, analyse d'images) pour
-          créer des produits plus intelligents et plus utiles. Rigoureux, polyvalent
-          et orienté impact, je conçois des solutions rapides, évolutives et centrées
-          sur l'expérience utilisateur.
+          Ingénieur logiciel diplômé de l'<strong>ESPRIT</strong>, je mène des produits
+          de la conception à la mise en ligne. Chez <strong>Smart Conseil</strong>,
+          j'ai développé <strong>6 applications mobiles</strong> (Flutter et Android
+          natif), dont <strong>2 publiées sur Google Play et l'App Store</strong>.
+          J'utilise aussi <strong>React</strong>, <strong>Angular</strong>, les API et
+          des <strong>fonctions d'IA</strong> comme l'OCR.
         </>
       ),
       ctaPrimary: 'Voir mes projets',
@@ -409,6 +411,13 @@ export const translations = {
       scroll: 'défiler',
     },
 
+    highlights: [
+      { value: '6', label: 'applications mobiles développées chez Smart Conseil' },
+      { value: '2', label: "applications publiées sur Google Play et l'App Store" },
+      { value: '4', label: 'entreprises, dont Orange et Ooredoo' },
+      { value: '−15 %', label: "de temps d'accès aux données chez Ooredoo" },
+    ],
+
     sections: {
       workTag: '01 · Projets choisis',
       workTitle: <>Des projets dont je suis <em>fier</em></>,
@@ -423,6 +432,11 @@ export const translations = {
       contactTag: '05 · Contact',
       contactTitle: <>Construisons quelque chose <em>ensemble</em></>,
       contactSub: "Je suis ouvert aux postes en développement mobile ou web — en Tunisie, en France, ou en télétravail (sur site, hybride ou full-remote). Écrivez-moi — je réponds généralement le jour même.",
+      viewDetails: 'Voir les détails',
+      overview: 'Aperçu',
+      highlights: 'Points forts',
+      techStack: 'Technologies',
+      liveStores: 'Disponible sur les stores',
       galleryLabel: 'Captures d\'écran',
     },
 

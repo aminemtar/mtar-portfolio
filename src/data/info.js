@@ -4,7 +4,7 @@
 export const INFO = {
   firstName: 'Mohamed Amine',
   lastName: 'Mtar',
-  photo: `${import.meta.env.BASE_URL}profil.png`,
+  photo: `${import.meta.env.BASE_URL}profil.jpg`,
   cv: {
     en: `${import.meta.env.BASE_URL}cv-en.pdf`,
     fr: `${import.meta.env.BASE_URL}cv-fr.pdf`,

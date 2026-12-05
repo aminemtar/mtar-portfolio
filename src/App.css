@@ -3112,3 +3112,75 @@ body {
   .projects-grid { grid-template-columns: minmax(0, 1fr); }
 }
 .tl-logo-smart { padding: 8px; }
+
+/* ============================================================
+   FIRST SCREEN: name, pitch, actions and key facts
+   ============================================================ */
+.hero {
+  min-height: calc(100svh - 132px);
+  padding-top: 7rem;
+  padding-bottom: 2.5rem;
+}
+.hero-top { margin-bottom: 1.2rem; }
+.hero-title { font-size: clamp(2.4rem, 5vw, 4.1rem); margin-bottom: 1rem; }
+.hero-line:nth-child(1) { margin-bottom: 0.2rem; }
+.hero-role { margin-bottom: 1rem; }
+.hero-desc { max-width: 600px; margin-bottom: 1.6rem; }
+.hero-actions { margin-bottom: 1.2rem; }
+.hero-scroll { display: none; }
+
+.highlights {
+  position: relative;
+  z-index: 2;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: calc(1300px - 7rem);
+  width: calc(100% - 7rem);
+  margin: 0 auto 1rem;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(26, 23, 48, 0.07);
+}
+.highlight {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  padding: 1.15rem 1.4rem;
+}
+.highlight + .highlight { border-left: 1px solid var(--line); }
+.highlight strong {
+  font-size: 2.1rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  white-space: nowrap;
+  background: linear-gradient(120deg, var(--violet), var(--pink));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.highlight span { font-size: 0.82rem; line-height: 1.4; color: var(--ink-2); }
+
+@media (max-width: 1100px) {
+  .highlights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .highlight:nth-child(3) { border-left: none; }
+  .highlight:nth-child(n + 3) { border-top: 1px solid var(--line); }
+}
+@media (max-width: 768px) {
+  .hero { min-height: 0; padding-top: 6rem; padding-bottom: 2rem; }
+  .highlights { width: calc(100% - 2.8rem); }
+  .highlight { flex-direction: column; align-items: flex-start; gap: 0.35rem; padding: 1rem; }
+  .highlight strong { font-size: 1.7rem; }
+}
+
+/* Leave the guide a lane of his own on the first screen */
+@media (min-width: 1101px) {
+  .highlights { width: calc(100% - 7rem - 190px); margin-left: max(3.5rem, calc((100% - 1300px) / 2 + 3.5rem)); }
+  .highlight { padding: 1.1rem 1.1rem; }
+}
+@media (min-width: 1101px) and (max-width: 1279px) { .hero-card { display: none; } }
+@media (min-width: 1280px) and (max-width: 1599px) {
+  .hero .hero-card { right: 13rem; width: 330px; }
+}

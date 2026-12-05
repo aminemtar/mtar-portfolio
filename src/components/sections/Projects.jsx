@@ -77,7 +77,7 @@ const MiniGallery = ({ images, tint, label }) => {
 /* ============================================================
    ProjectCard
    ============================================================ */
-const ProjectCard = ({ project, index, onOpen, galleryLabel }) => {
+const ProjectCard = ({ project, index, onOpen, galleryLabel, viewLabel }) => {
     const [ref, visible] = useReveal();
     const cardRef = useRef(null);
     const [style, setStyle] = useState({});
@@ -171,7 +171,7 @@ const ProjectCard = ({ project, index, onOpen, galleryLabel }) => {
 
                     {/* CTA */}
                     <div className="project-cta">
-                        <span>View details</span>
+                        <span>{viewLabel}</span>
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none">
                             <path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                         </svg>
@@ -207,6 +207,7 @@ export const Projects = () => {
                             index={i}
                             onOpen={setActiveProject}
                             galleryLabel={t.sections.galleryLabel}
+                            viewLabel={t.sections.viewDetails}
                         />
                     ))}
                 </div>

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { ProjectIcon } from './ProjectIcon';
+import { useT } from '../../context/LanguageContext';
 
 /* ============================================================
    Small store pill — used in the modal
@@ -38,6 +39,7 @@ const StorePill = ({ type, href, label }) => {
    ============================================================ */
 export const ProjectModal = ({ project, onClose }) => {
     const [activeImg, setActiveImg] = useState(0);
+    const { t } = useT();
 
     // Reset active image when project changes
     useEffect(() => {
@@ -137,7 +139,7 @@ export const ProjectModal = ({ project, onClose }) => {
 
                         {/* Overview */}
                         <div className="modal-section">
-                            <h3 className="modal-h3">Overview</h3>
+                            <h3 className="modal-h3">{t.sections.overview}</h3>
                             <p className="modal-p">
                                 {project.longDescription || project.text}
                             </p>
@@ -146,7 +148,7 @@ export const ProjectModal = ({ project, onClose }) => {
                         {/* Highlights */}
                         {Array.isArray(project.features) && project.features.length > 0 && (
                             <div className="modal-section">
-                                <h3 className="modal-h3">Highlights</h3>
+                                <h3 className="modal-h3">{t.sections.highlights}</h3>
                                 <ul className="modal-features">
                                     {project.features.map((f) => (
                                         <li key={f}>
@@ -161,7 +163,7 @@ export const ProjectModal = ({ project, onClose }) => {
                         {/* Tech Stack */}
                         {Array.isArray(project.tags) && project.tags.length > 0 && (
                             <div className="modal-section">
-                                <h3 className="modal-h3">Tech Stack</h3>
+                                <h3 className="modal-h3">{t.sections.techStack}</h3>
                                 <div className="modal-tags">
                                     {project.tags.map((tag) => (
                                         <span key={tag} className="tag">{tag}</span>
@@ -173,7 +175,7 @@ export const ProjectModal = ({ project, onClose }) => {
                         {/* Stores */}
                         {Array.isArray(project.stores) && project.stores.length > 0 && (
                             <div className="modal-section">
-                                <h3 className="modal-h3">Live on stores</h3>
+                                <h3 className="modal-h3">{t.sections.liveStores}</h3>
                                 <div className="modal-stores">
                                     {project.stores.map((app, i) => (
                                         <div key={i} className="modal-store-row">
