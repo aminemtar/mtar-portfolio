@@ -45,6 +45,7 @@ export const startCity = ({ canvas, minimap, t, copy, onNear, onOpen, onReady, o
 
   const player = { x: 0, z: 13, yaw: Math.PI, speed: 0 };
   const cam = { yaw: 0, pitch: 0.3, dist: 6.5 };
+  let camDist = null;
   const pose = { time: 0, phase: 0, walk: 0, bodyYaw: Math.PI, headYaw: 0, headPitch: 0, hop: 0, wave: 0, talk: 0, point: 0, pointSide: 1 };
   const keys = new Set();
   let stick = { x: 0, y: 0 };
@@ -146,8 +147,14 @@ export const startCity = ({ canvas, minimap, t, copy, onNear, onOpen, onReady, o
     // camera behind the guide, pulled in when a wall is in the way
     const tx = player.x; const ty = 1.5; const tz = player.z;
     const dir = [Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch)];
-    let dist = cam.dist;
-    while (dist > 1.6 && (inside(tx + dir[0] * dist, tz + dir[2] * dist) && ty + dir[1] * dist < 40)) dist -= 0.4;
+    // March out from the guide and stop at the first wall, then ease toward that distance so
+    // passing a building never makes the camera snap in and out.
+    let free = cam.dist;
+    for (let d = 0.8; d <= cam.dist; d += 0.2) {
+      if (ty + dir[1] * d < 30 && inside(tx + dir[0] * d, tz + dir[2] * d)) { free = Math.max(1.6, d - 0.5); break; }
+    }
+    camDist = camDist === null ? free : damp(camDist, free, free < camDist ? 16 : 2.2, dt);
+    const dist = camDist;
     const eye = [tx + dir[0] * dist, Math.max(0.7, ty + dir[1] * dist), tz + dir[2] * dist];
     const width = canvas.clientWidth; const height = canvas.clientHeight;
     renderer.resize(width, height);
