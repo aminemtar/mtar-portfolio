@@ -1657,8 +1657,8 @@ body {
 /* ===== phone section menu ===== */
 .nav-burger, .nav-sheet, .nav-scrim { display: none; }
 @media (max-width: 900px) {
-  .nav-burger { display: inline-flex; flex-direction: column; justify-content: center; gap: 4px; width: 40px; height: 40px; padding: 0 11px; border-radius: 12px; border: 0; background: var(--ink); box-shadow: 0 8px 20px rgba(26,23,48,0.25); cursor: pointer; }
-  .nav-burger span { height: 2px; border-radius: 2px; background: #fff; transition: transform 0.25s, opacity 0.25s; }
+  .nav-burger { display: inline-flex; flex-direction: column; justify-content: center; align-items: center; gap: 4px; width: 40px; height: 40px; padding: 0; -webkit-appearance: none; appearance: none; border-radius: 12px; border: 0; background: var(--ink); box-shadow: 0 8px 20px rgba(26,23,48,0.25); cursor: pointer; }
+  .nav-burger span { display: block; width: 18px; height: 2px; flex: none; border-radius: 2px; background: #fff; transition: transform 0.25s, opacity 0.25s; }
   .nav-burger.is-open span:nth-child(1) { transform: translateY(6px) rotate(45deg); }
   .nav-burger.is-open span:nth-child(2) { opacity: 0; }
   .nav-burger.is-open span:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
