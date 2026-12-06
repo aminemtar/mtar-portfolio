@@ -110,12 +110,12 @@ export const createCityRenderer = (canvas) => {
   const disposables = [];
   let disposed = false;
 
-  const makeTexture = (source, { repeat = true, mipmap = true } = {}) => {
+  const makeTexture = (source, { repeat = true, mipmap = true, flip = true } = {}) => {
     const texture = gl.createTexture();
     const upload = () => {
       if (disposed) return;
       gl.bindTexture(gl.TEXTURE_2D, texture);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, flip);
       gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, source);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       if (mipmap) gl.generateMipmap(gl.TEXTURE_2D);
@@ -166,7 +166,7 @@ export const createCityRenderer = (canvas) => {
       gl.bufferData(gl.ARRAY_BUFFER, model.vertices, gl.STATIC_DRAW);
       gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, buffers[1]);
       gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, model.indices, gl.STATIC_DRAW);
-      const tex = makeTexture(model.image, { repeat: false });
+      const tex = makeTexture(model.image, { repeat: false, flip: false });
       character = { buffers, tex, model, count: model.indices.length };
     },
     resize(width, height) {
