@@ -104,6 +104,7 @@ const ROAD_HALF = 7; // road plus pavement
 /* ---------- the city ---------- */
 export const buildWorld = (renderer, t, copy) => {
   const walls = new Batch(); const plain = new Batch(); const roads = new Batch(); const stone = new Batch(); const grass = new Batch();
+  const doorBatch = new Batch();
   const colliders = []; const pois = []; const signs = []; const sy = [];
   const random = rng(42);
 
@@ -166,10 +167,9 @@ export const buildWorld = (renderer, t, copy) => {
     addBox(plain, { x: unit[0], z: unit[1], y: H + 0.7, w: 2.6, d: 2.2, h: 1.4, yaw, color: [0.78, 0.78, 0.84, 0] });
     addBox(plain, { x: cx, z: cz, w: W + 0.7, d: D + 0.7, h: 0.9, yaw, color: trim });
     const door = at(0, D / 2 + 0.12);
-    addBox(plain, { x: door[0], z: door[1], w: 2.8, d: 0.3, h: 3.4, yaw, color: [0.16, 0.15, 0.22, 0.3] });
+    addBox(doorBatch, { x: door[0], z: door[1], w: 3, d: 0.3, h: 3.5, yaw, color: [1, 1, 1, 0.55], tile: 0, top: false });
     const canopy = at(0, D / 2 + 1.3);
-    addBox(plain, { x: canopy[0], z: canopy[1], y: 3.5, w: 5.6, d: 2.6, h: 0.35, yaw, color: accent });
-    for (const sx of [-2.5, 2.5]) { const post = at(sx, D / 2 + 2.2); addBox(plain, { x: post[0], z: post[1], w: 0.25, d: 0.25, h: 3.5, yaw, color: trim, top: false }); }
+    addBox(plain, { x: canopy[0] - (canopy[0] - cx) * 0.25, z: canopy[1] - (canopy[1] - cz) * 0.25, y: 3.6, w: 4.4, d: 1.5, h: 0.22, yaw, color: accent });
     // banner above the entrance
     const bw = Math.min(W * 0.92, 12.5); const bh = bw / 4;
     const bp = at(0, D / 2 + 0.1);
@@ -239,11 +239,25 @@ export const buildWorld = (renderer, t, copy) => {
     wall: renderer.makeTexture(wallCanvas()), plain: renderer.makeTexture(plainCanvas()), road: renderer.makeTexture(roadCanvas()),
     stone: renderer.makeTexture(stoneCanvas()), grass: renderer.makeTexture(grassCanvas()),
   };
+  const doorCanvas = canvas(128, 256);
+  (() => {
+    const g = doorCanvas.getContext('2d');
+    g.fillStyle = '#2a2540'; g.fillRect(0, 0, 128, 256);
+    g.fillStyle = '#c9b8ff'; g.fillRect(6, 6, 116, 244);
+    const glass = g.createLinearGradient(0, 0, 0, 256);
+    glass.addColorStop(0, '#ffe9b8'); glass.addColorStop(1, '#ffb877');
+    for (const x of [12, 68]) { g.fillStyle = '#2a2540'; g.fillRect(x - 2, 12, 52, 232); g.fillStyle = glass; g.fillRect(x, 14, 48, 228); }
+    g.fillStyle = 'rgba(255,255,255,.35)';
+    for (const x of [18, 74]) { g.beginPath(); g.moveTo(x, 20); g.lineTo(x + 14, 20); g.lineTo(x + 4, 110); g.lineTo(x - 10, 110); g.fill(); }
+    g.fillStyle = '#2a2540'; g.fillRect(58, 120, 4, 30); g.fillRect(66, 120, 4, 30);
+    g.fillStyle = '#fff'; g.font = '700 13px sans-serif'; g.textAlign = 'center'; g.fillText('OPEN', 64, 32);
+  })();
   const batches = [
     { mesh: renderer.makeMesh(grass.mesh), texture: T.grass }, { mesh: renderer.makeMesh(stone.mesh), texture: T.stone },
     { mesh: renderer.makeMesh(roads.mesh), texture: T.road }, { mesh: renderer.makeMesh(walls.mesh), texture: T.wall },
     { mesh: renderer.makeMesh(plain.mesh), texture: T.plain },
   ];
+  batches.push({ mesh: renderer.makeMesh(doorBatch.mesh), texture: renderer.makeTexture(doorCanvas, { repeat: false }), flat: true });
   const signTextures = sy.map((s) => {
     const texture = renderer.makeTexture(s.canvas, { repeat: false });
     batches.push({ mesh: renderer.makeMesh(s.batch.mesh), texture, flat: true });

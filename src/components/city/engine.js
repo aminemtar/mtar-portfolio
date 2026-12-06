@@ -206,7 +206,7 @@ export const startCity = ({ canvas, minimap, t, copy, onNear, onOpen, onReady, o
       if (!p) return;
       player.x = p.door.x + p.facing[0] * 0.6; player.z = p.door.z + p.facing[1] * 0.6;
       player.yaw = Math.atan2(-p.facing[0], -p.facing[1]); player.speed = 0;
-      cam.yaw = Math.atan2(p.facing[0], p.facing[1]); cam.pitch = 0.22;
+      cam.yaw = Math.atan2(p.facing[0], p.facing[1]) + 0.65; cam.pitch = 0.3; cam.dist = Math.max(cam.dist, 7.5);
       waveUntil = time + 1.8; findNear();
     },
     pickFromMap: (nx, nz) => {
