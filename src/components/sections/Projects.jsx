@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useT } from '../../context/LanguageContext';
 import { useReveal } from '../../hooks/useReveal';
 import { Facts } from '../ui/Facts';
@@ -219,6 +219,32 @@ export const Projects = () => {
     const [showAll, setShowAll] = useState(false);
     const featuredCount = t.projects.filter(isFeatured).length;
 
+    // Deep links: #project-smartchef opens that project, so a single project can be shared.
+    useEffect(() => {
+        const fromHash = () => {
+            const id = window.location.hash.replace(/^#project-/, '');
+            if (!window.location.hash.startsWith('#project-')) return;
+            const found = t.projects.find((p) => p.id === id);
+            if (!found) return;
+            if (!isFeatured(found)) setShowAll(true);
+            setActiveProject(found);
+        };
+        fromHash();
+        window.addEventListener('hashchange', fromHash);
+        return () => window.removeEventListener('hashchange', fromHash);
+        // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, []);
+    const openProject = (p) => {
+        window.history.replaceState(null, '', `#project-${p.id}`);
+        setActiveProject(p);
+    };
+    const closeProject = () => {
+        if (window.location.hash.startsWith('#project-')) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search + '#work');
+        }
+        setActiveProject(null);
+    };
+
     return (
         <>
             <section id="work" className="section">
@@ -246,7 +272,7 @@ export const Projects = () => {
                                         project={p}
                                         index={t.projects.indexOf(p)}
                                         delay={items.indexOf(p)}
-                                        onOpen={setActiveProject}
+                                        onOpen={openProject}
                                         galleryLabel={t.sections.galleryLabel}
                                         viewLabel={t.sections.viewDetails}
                                     />
@@ -277,7 +303,7 @@ export const Projects = () => {
             {activeProject && (
                 <ProjectModal
                     project={activeProject}
-                    onClose={() => setActiveProject(null)}
+                    onClose={closeProject}
                 />
             )}
         </>
