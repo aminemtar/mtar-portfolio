@@ -22,7 +22,7 @@
 .city-prompt strong { font-size: 1rem; }
 .city-prompt small { font-size: .78rem; color: #666a80; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .city-prompt em { font-style: normal; font-weight: 700; font-size: .75rem; padding: .4rem .7rem; border-radius: 999px; background: #14162b; color: #fff; white-space: nowrap; }
-.city-places { position: absolute; top: 104px; left: 14px; width: min(280px, calc(100vw - 28px)); max-height: calc(100% - 140px); overflow: auto; padding: .9rem; border-radius: 18px; background: rgba(255, 255, 255, .96); box-shadow: 0 16px 44px rgba(20, 22, 43, .25); }
+.city-places { z-index: 3; bottom: 164px; position: absolute; top: 104px; left: 14px; width: min(280px, calc(100vw - 28px)); overflow: auto; overscroll-behavior: contain; padding: .9rem; border-radius: 18px; background: rgba(255, 255, 255, .96); box-shadow: 0 16px 44px rgba(20, 22, 43, .25); }
 .city-places h3 { font: 700 .68rem var(--font-mono, monospace); text-transform: uppercase; letter-spacing: .14em; color: #868aa0; margin: .6rem 0 .3rem; }
 .city-places button { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .5rem .4rem; border: 0; border-radius: 10px; background: none; font: 500 .9rem var(--font-sans, Inter, sans-serif); cursor: pointer; text-align: left; color: #14162b; }
 .city-places button:hover { background: #f1f0f7; }
@@ -65,7 +65,7 @@
   .city-top { top: 8px; left: 10px; right: 10px; }
   .city-top .city-btn { padding: .45rem .8rem; font-size: .78rem; }
   .city-map { top: 52px; right: 10px; width: 86px; height: 86px; border-width: 2px; }
-  .city-places { top: 92px; left: 10px; max-height: calc(100% - 104px); }
+  .city-places { top: 92px; left: 10px; bottom: 120px; }
   .city-sections { top: 50px; left: 10px; right: 106px; }
   .city-sections button { padding: .38rem .7rem; font-size: .72rem; }
   .city-pad { left: 18px; bottom: 14px; width: 96px; height: 96px; }
