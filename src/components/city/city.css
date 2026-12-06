@@ -8,11 +8,10 @@
 .city-btn { font: 600 .85rem var(--font-sans, Inter, sans-serif); padding: .65rem 1.05rem; border-radius: 999px; border: 1px solid rgba(20, 22, 43, .14); background: rgba(255, 255, 255, .92); color: #14162b; cursor: pointer; text-decoration: none; backdrop-filter: blur(10px); display: inline-flex; align-items: center; }
 .city-btn:hover { border-color: #14162b; }
 .city-btn-dark { background: #14162b; color: #fff; border-color: #14162b; }
-.city-sections { position: absolute; top: 62px; left: 14px; right: 178px; display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding: 2px 0 6px; touch-action: pan-x; }
-.city-sections::-webkit-scrollbar { display: none; }
-.city-sections button { flex: none; display: inline-flex; align-items: center; gap: .45rem; font: 600 .78rem var(--font-sans, Inter, sans-serif); padding: .5rem .8rem; border-radius: 999px; border: 1px solid rgba(20, 22, 43, .12); background: rgba(255, 255, 255, .9); color: #14162b; cursor: pointer; backdrop-filter: blur(10px); white-space: nowrap; }
-.city-sections button i { width: 9px; height: 9px; border-radius: 3px; }
-.city-sections button.is-on { background: #14162b; color: #fff; }
+.city-sections { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: .4rem; }
+.city-places .city-sections button { flex: none; width: auto; margin: 0; display: inline-flex; align-items: center; gap: .45rem; font: 600 .78rem var(--font-sans, Inter, sans-serif); padding: .5rem .8rem; border-radius: 999px; border: 1px solid rgba(20, 22, 43, .12); background: #f6f5fb; color: #14162b; cursor: pointer; white-space: nowrap; }
+.city-places .city-sections button i { width: 9px; height: 9px; border-radius: 3px; }
+.city-places .city-sections button.is-on { background: #14162b; color: #fff; }
 .city-map { position: absolute; right: 14px; top: 64px; width: 150px; height: 150px; border-radius: 18px; border: 3px solid #fff; box-shadow: 0 10px 30px rgba(20, 22, 43, .25); cursor: pointer; }
 .city-hint { position: absolute; left: 14px; bottom: 14px; margin: 0; padding: .55rem .9rem; border-radius: 12px; background: rgba(255, 255, 255, .88); font-size: .78rem; color: #4b4f66; line-height: 1.5; }
 .city-prompt { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); display: flex; align-items: center; gap: .85rem; max-width: min(92vw, 520px); padding: .8rem 1.1rem; border-radius: 18px; border: 1px solid rgba(20, 22, 43, .12); background: rgba(255, 255, 255, .96); box-shadow: 0 16px 44px rgba(20, 22, 43, .25); cursor: pointer; text-align: left; font-family: inherit; color: inherit; animation: cityIn .25s ease-out; }
@@ -22,7 +21,7 @@
 .city-prompt strong { font-size: 1rem; }
 .city-prompt small { font-size: .78rem; color: #666a80; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .city-prompt em { font-style: normal; font-weight: 700; font-size: .75rem; padding: .4rem .7rem; border-radius: 999px; background: #14162b; color: #fff; white-space: nowrap; }
-.city-places { z-index: 3; bottom: 164px; position: absolute; top: 104px; left: 14px; width: min(280px, calc(100vw - 28px)); overflow: auto; overscroll-behavior: contain; padding: .9rem; border-radius: 18px; background: rgba(255, 255, 255, .96); box-shadow: 0 16px 44px rgba(20, 22, 43, .25); }
+.city-places { z-index: 3; bottom: 164px; position: absolute; top: 64px; left: 14px; width: min(280px, calc(100vw - 28px)); overflow: auto; overscroll-behavior: contain; padding: .9rem; border-radius: 18px; background: rgba(255, 255, 255, .96); box-shadow: 0 16px 44px rgba(20, 22, 43, .25); }
 .city-places h3 { font: 700 .68rem var(--font-mono, monospace); text-transform: uppercase; letter-spacing: .14em; color: #868aa0; margin: .6rem 0 .3rem; }
 .city-places button { display: flex; align-items: center; gap: .6rem; width: 100%; padding: .5rem .4rem; border: 0; border-radius: 10px; background: none; font: 500 .9rem var(--font-sans, Inter, sans-serif); cursor: pointer; text-align: left; color: #14162b; }
 .city-places button:hover { background: #f1f0f7; }
@@ -55,7 +54,6 @@
 .city-actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 1.2rem; }
 @media (max-width: 640px) {
   .city-map { width: 104px; height: 104px; top: 62px; right: 10px; }
-  .city-sections { left: 10px; right: 124px; }
   .city-prompt { bottom: 160px; }
   .city-panel { padding: 1.4rem; }
 }
@@ -65,9 +63,7 @@
   .city-top { top: 8px; left: 10px; right: 10px; }
   .city-top .city-btn { padding: .45rem .8rem; font-size: .78rem; }
   .city-map { top: 52px; right: 10px; width: 86px; height: 86px; border-width: 2px; }
-  .city-places { top: 92px; left: 10px; bottom: 120px; }
-  .city-sections { top: 50px; left: 10px; right: 106px; }
-  .city-sections button { padding: .38rem .7rem; font-size: .72rem; }
+  .city-places { top: 52px; left: 10px; bottom: 120px; }
   .city-pad { left: 18px; bottom: 14px; width: 96px; height: 96px; }
   .city-pad i { width: 42px; height: 42px; }
   .city-ctrl { right: 12px; bottom: 14px; grid-template-columns: repeat(3, 40px); gap: 6px; }

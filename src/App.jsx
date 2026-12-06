@@ -18,7 +18,8 @@ import { Experience } from './components/sections/Experience';
 import { Education } from './components/sections/Education';
 import { Contact } from './components/sections/Contact';
 
-const City = lazy(() => import('./components/city/City'));
+const loadCity = () => import('./components/city/City');
+const City = lazy(loadCity);
 
 // Context
 import { LanguageProvider } from './context/LanguageContext';
@@ -32,6 +33,14 @@ function App() {
   const closeCity = useCallback(() => {
     window.history.replaceState(null, '', window.location.pathname + window.location.search);
     setCityOpen(false);
+  }, []);
+  // warm up the city code while the browser is idle so the button opens it quickly
+  useEffect(() => {
+    if (navigator.connection?.saveData) return undefined;
+    const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 3000));
+    const cancel = window.cancelIdleCallback || clearTimeout;
+    const id = idle(() => { loadCity(); }, { timeout: 6000 });
+    return () => cancel(id);
   }, []);
   useEffect(() => {
     window.addEventListener('open-city', openCity);

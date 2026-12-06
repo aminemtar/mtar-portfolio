@@ -26,7 +26,9 @@ export const startCity = ({ onTravel, canvas, minimap, t, copy, onNear, onOpen, 
     return null;
   }
   const abort = new AbortController();
-  loadModel(`${import.meta.env.BASE_URL}guide/`, abort.signal).then((m) => { renderer.setCharacter(m); onReady?.(); }).catch(() => onReady?.());
+  // the city is shown as soon as it is built; the character appears when his model arrives
+  requestAnimationFrame(() => onReady?.());
+  loadModel(`${import.meta.env.BASE_URL}guide/`, abort.signal).then((m) => { renderer.setCharacter(m); }).catch(() => {});
 
   /* soft shadow under the guide */
   const shadowCanvas = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });

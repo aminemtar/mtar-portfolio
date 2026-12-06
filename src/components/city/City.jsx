@@ -170,18 +170,18 @@ export const City = ({ onClose }) => {
         <button className="city-btn" onClick={() => setPlaces(!places)} aria-expanded={places}>{copy.places}</button>
       </header>
 
-      <nav className="city-sections" aria-label={copy.sections}>
-        {sections.map((s) => (
-          <button key={s.key} type="button" className={going && going === s.target ? 'is-on' : ''} onClick={() => game.current?.goTo(s.target)}>
-            <i style={{ background: s.color }} />{s.label}
-          </button>
-        ))}
-      </nav>
-
       <canvas ref={mapRef} className="city-map" width={360} height={360} onClick={onMapClick} aria-label={copy.map} />
 
       {places && (
         <nav className="city-places" aria-label={copy.places}>
+          <h3>{copy.sections}</h3>
+          <div className="city-sections" role="group" aria-label={copy.sections}>
+            {sections.map((s) => (
+              <button key={s.key} type="button" className={going && going === s.target ? 'is-on' : ''} onClick={() => { game.current?.goTo(s.target); setPlaces(false); }}>
+                <i style={{ background: s.color }} />{s.label}
+              </button>
+            ))}
+          </div>
           {groups.map(([label, list]) => (
             <div key={label}>
               <h3>{label}</h3>
