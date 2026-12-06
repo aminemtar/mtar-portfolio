@@ -102,7 +102,7 @@ export const ProjectModal = ({ project, onClose }) => {
                     <div className="modal-body">
                         {/* Gallery OR fallback gradient */}
                         {hasGallery && project.shots === 'phones' ? (
-                            <div className="showcase" style={{ background: project.tint }}>
+                            <div className="showcase" style={{ background: project.tint, gridTemplateColumns: `repeat(${Math.min(project.gallery.length, 4)}, minmax(0, 1fr))`, maxWidth: project.gallery.length < 4 ? `${project.gallery.length * 25 + 20}%` : undefined, marginInline: 'auto' }}>
                                 {project.gallery.map((img, i) => (
                                     <button
                                         key={img}
