@@ -183,7 +183,7 @@ export const translations = {
         ],
         chips: ["AI summaries", "On-device OCR", "Risk review"],
         shots: 'phones',
-        gallery: [projectAsset('documind-fr-1.jpg'), projectAsset('documind-fr-2.jpg'), projectAsset('documind-fr-3.jpg'), projectAsset('documind-fr-4.jpg')],
+        gallery: [projectAsset('documind-en-1.jpg'), projectAsset('documind-en-2.jpg'), projectAsset('documind-en-3.jpg'), projectAsset('documind-en-4.jpg')],
         cardGallery: false,
         tags: ["Flutter", "OpenRouter AI", "ML Kit OCR", "PDF / DOCX", "Notifications", "AdMob"],
         tint: "linear-gradient(135deg, #e2e8ff 0%, #dff4ff 100%)",
