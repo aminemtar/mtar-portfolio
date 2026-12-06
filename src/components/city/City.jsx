@@ -66,6 +66,7 @@ export const City = ({ onClose }) => {
   const [broken, setBroken] = useState(false);
   const [places, setPlaces] = useState(false);
   const [running, setRunning] = useState(false);
+  const [going, setGoing] = useState(null);
   const touch = useMemo(isTouch, []);
   const openRef = useRef(null);
   openRef.current = open;
@@ -77,6 +78,7 @@ export const City = ({ onClose }) => {
       t,
       copy,
       onNear: setNear,
+      onTravel: setGoing,
       onOpen: setOpen,
       onReady: () => setReady(true),
       onError: () => setBroken(true),
@@ -123,13 +125,27 @@ export const City = ({ onClose }) => {
   const onMapClick = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
     const id = game.current?.pickFromMap((e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
-    if (id) game.current.teleport(id);
+    if (id) game.current.goTo(id);
   };
 
   const groups = useMemo(() => {
     const order = [['experience', copy.kinds.experience], ['project', copy.kinds.project], ['education', copy.kinds.education], ['contact', copy.kinds.contact]];
     const list = game.current?.pois || [];
     return order.map(([k, label]) => [label, list.filter((p) => p.kind === k)]).filter(([, l]) => l.length);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ready, copy]);
+
+  const sections = useMemo(() => {
+    const list = game.current?.pois || [];
+    const first = (avenue) => list
+      .filter((p) => p.avenue === avenue && p.kind !== 'contact' && p.kind !== 'education')
+      .sort((a, b) => Math.hypot(a.door.x, a.door.z) - Math.hypot(b.door.x, b.door.z))[0];
+    const d = copy.districts;
+    const named = [['north', d.north[0]], ['east', d.east[0]], ['west', d.west[0]], ['south', d.south[0]]];
+    const out = named.map(([k, label]) => { const p = first(k); return p && { key: k, label: label.toLowerCase().replace(/^\w/, (ch) => ch.toUpperCase()).replace(/ & /, ' & '), target: p.id, color: p.color }; }).filter(Boolean);
+    const contact = list.find((p) => p.kind === 'contact');
+    if (contact) out.push({ key: 'contact', label: copy.kinds.contact, target: contact.id, color: contact.color });
+    return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ready, copy]);
 
@@ -154,6 +170,14 @@ export const City = ({ onClose }) => {
         <button className="city-btn" onClick={() => setPlaces(!places)} aria-expanded={places}>{copy.places}</button>
       </header>
 
+      <nav className="city-sections" aria-label={copy.sections}>
+        {sections.map((s) => (
+          <button key={s.key} type="button" className={going && going === s.target ? 'is-on' : ''} onClick={() => game.current?.goTo(s.target)}>
+            <i style={{ background: s.color }} />{s.label}
+          </button>
+        ))}
+      </nav>
+
       <canvas ref={mapRef} className="city-map" width={360} height={360} onClick={onMapClick} aria-label={copy.map} />
 
       {places && (
@@ -162,7 +186,7 @@ export const City = ({ onClose }) => {
             <div key={label}>
               <h3>{label}</h3>
               {list.map((p) => (
-                <button key={p.id} onClick={() => { game.current.teleport(p.id); setPlaces(false); }}>
+                <button key={p.id} onClick={() => { game.current.goTo(p.id); setPlaces(false); }}>
                   <i style={{ background: p.color }} />
                   <span>{p.title}</span>
                 </button>

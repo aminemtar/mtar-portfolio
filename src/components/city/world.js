@@ -184,7 +184,7 @@ export const buildWorld = (renderer, t, copy) => {
       const corners = [[-W / 2, -D / 2], [W / 2, -D / 2], [W / 2, D / 2], [-W / 2, D / 2]].map(([a, b]) => at(a, b));
       return { minX: Math.min(...corners.map((c) => c[0])) - 0.1, maxX: Math.max(...corners.map((c) => c[0])) + 0.1, minZ: Math.min(...corners.map((c) => c[1])) - 0.1, maxZ: Math.max(...corners.map((c) => c[1])) + 0.1 };
     })());
-    pois.push({ ...p, x: cx, z: cz, w: W, d: D, h: H, facing: f, door: { x: cx + f[0] * (D / 2 + 1.6), z: cz + f[1] * (D / 2 + 1.6) } });
+    pois.push({ ...p, avenue: p.lay.avenue, x: cx, z: cz, w: W, d: D, h: H, facing: f, door: { x: cx + f[0] * (D / 2 + 1.6), z: cz + f[1] * (D / 2 + 1.6) } });
     void sign;
   });
 

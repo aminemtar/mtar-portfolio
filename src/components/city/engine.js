@@ -14,7 +14,7 @@ const dampAngle = (a, b, rate, dt) => {
 const RADIUS = 0.55;
 const NEAR = 7;
 
-export const startCity = ({ canvas, minimap, t, copy, onNear, onOpen, onReady, onError }) => {
+export const startCity = ({ onTravel, canvas, minimap, t, copy, onNear, onOpen, onReady, onError }) => {
   let renderer;
   let world;
   try {
@@ -54,6 +54,59 @@ export const startCity = ({ canvas, minimap, t, copy, onNear, onOpen, onReady, o
   let turn = 0;
   let zoom = 0;
   let near = null;
+  let auto = null; // { path, i, poi, stuck }
+
+  /* ----- guided walking: follow the avenues, round the fountain, then up to the door ----- */
+  const AXIS = { north: [0, -1], east: [1, 0], south: [0, 1], west: [-1, 0] };
+  const ORDER = ['north', 'east', 'south', 'west'];
+  const ringAngle = (name) => Math.atan2(AXIS[name][0], -AXIS[name][1]);
+  const ringPoint = (a, r = 11.5) => [Math.sin(a) * r, -Math.cos(a) * r];
+  const avenueOf = (x, z) => {
+    if (Math.hypot(x, z) < 17) return null;
+    return Math.abs(x) < Math.abs(z) ? (z < 0 ? 'north' : 'south') : (x > 0 ? 'east' : 'west');
+  };
+  const planPath = (poi) => {
+    const path = [];
+    const from = avenueOf(player.x, player.z);
+    const to = poi.avenue;
+    const axial = (name, pt) => (AXIS[name][0] === 0 ? [0, pt[1]] : [pt[0], 0]);
+    let startAngle;
+    if (from === to) {
+      path.push(axial(to, [player.x, player.z]), axial(to, [poi.door.x, poi.door.z]));
+    } else {
+      if (from) {
+        const onAxis = axial(from, [player.x, player.z]);
+        path.push(onAxis, ringPoint(ringAngle(from)));
+        startAngle = ringAngle(from);
+      } else {
+        startAngle = Math.atan2(player.x, -player.z);
+        path.push(ringPoint(startAngle));
+      }
+      const endAngle = ringAngle(to);
+      let diff = ((endAngle - startAngle + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+      const steps = Math.max(1, Math.ceil(Math.abs(diff) / 0.35));
+      for (let k = 1; k <= steps; k += 1) path.push(ringPoint(startAngle + (diff * k) / steps));
+      path.push(axial(to, [poi.door.x, poi.door.z]));
+    }
+    path.push([poi.door.x, poi.door.z]);
+    return path;
+  };
+  const arrive = (poi) => {
+    player.yaw = Math.atan2(-poi.facing[0], -poi.facing[1]);
+    player.speed = 0;
+    waveUntil = time + 1.8;
+    auto = null;
+    onTravel?.(null);
+    findNear();
+  };
+  const goTo = (id) => {
+    const poi = world.pois.find((q) => q.id === id);
+    if (!poi) return;
+    if (Math.hypot(poi.door.x - player.x, poi.door.z - player.z) < 3) { arrive(poi); return; }
+    auto = { path: planPath(poi), i: 0, poi, since: time, lastD: Infinity, lastCheck: time };
+    onTravel?.(id);
+  };
+  const cancelAuto = () => { if (auto) { auto = null; onTravel?.(null); } };
   let waveUntil = 1.2;
   let time = 0;
   let last = performance.now();
@@ -124,20 +177,42 @@ export const startCity = ({ canvas, minimap, t, copy, onNear, onOpen, onReady, o
     if (turn) cam.yaw += turn * 1.8 * dt;
     if (zoom) cam.dist = clamp(cam.dist + zoom * 5 * dt, 3.5, 11);
     const [ix, iz, mag] = input();
-    const target = mag > 0.08 ? (run || latch ? 6.6 : 3.6) * Math.min(1, mag) : 0;
-    player.speed = damp(player.speed, target, 9, dt);
-    if (mag > 0.08) {
-      const fx = -Math.sin(cam.yaw); const fz = -Math.cos(cam.yaw);
-      const rx = Math.cos(cam.yaw); const rz = -Math.sin(cam.yaw);
-      const dx = fx * iz + rx * ix; const dz = fz * iz + rz * ix;
-      player.yaw = dampAngle(player.yaw, Math.atan2(dx, dz), 12, dt);
-      player.x += dx / Math.hypot(dx, dz) * player.speed * dt;
-      player.z += dz / Math.hypot(dx, dz) * player.speed * dt;
-      resolve();
-    } else if (player.speed > 0.05) {
-      player.x += Math.sin(player.yaw) * player.speed * dt;
-      player.z += Math.cos(player.yaw) * player.speed * dt;
-      resolve();
+    if (auto && mag > 0.08) cancelAuto();
+    if (auto) {
+      const wp = auto.path[auto.i];
+      const dx = wp[0] - player.x; const dz = wp[1] - player.z; const d = Math.hypot(dx, dz);
+      const finalLeg = auto.i === auto.path.length - 1;
+      if (d < (finalLeg ? 0.45 : 1.6)) {
+        if (finalLeg) arrive(auto.poi); else { auto.i += 1; auto.lastD = Infinity; auto.lastCheck = time; }
+      } else {
+        player.speed = damp(player.speed, finalLeg ? clamp(d * 2, 1.8, 8) : 8, 6, dt);
+        player.yaw = dampAngle(player.yaw, Math.atan2(dx, dz), 10, dt);
+        player.x += Math.sin(player.yaw) * player.speed * dt;
+        player.z += Math.cos(player.yaw) * player.speed * dt;
+        resolve();
+        cam.yaw = dampAngle(cam.yaw, player.yaw + Math.PI, 2.2, dt);
+        // if something blocks the way, do not leave him pushing a wall: finish the trip directly
+        if (time - auto.lastCheck > 1.2) {
+          if (auto.lastD - d < 0.8) { const poi = auto.poi; player.x = poi.door.x; player.z = poi.door.z; arrive(poi); }
+          else { auto.lastD = d; auto.lastCheck = time; }
+        }
+      }
+    } else {
+      const target = mag > 0.08 ? (run || latch ? 6.6 : 3.6) * Math.min(1, mag) : 0;
+      player.speed = damp(player.speed, target, 9, dt);
+      if (mag > 0.08) {
+        const fx = -Math.sin(cam.yaw); const fz = -Math.cos(cam.yaw);
+        const rx = Math.cos(cam.yaw); const rz = -Math.sin(cam.yaw);
+        const dx = fx * iz + rx * ix; const dz = fz * iz + rz * ix;
+        player.yaw = dampAngle(player.yaw, Math.atan2(dx, dz), 12, dt);
+        player.x += dx / Math.hypot(dx, dz) * player.speed * dt;
+        player.z += dz / Math.hypot(dx, dz) * player.speed * dt;
+        resolve();
+      } else if (player.speed > 0.05) {
+        player.x += Math.sin(player.yaw) * player.speed * dt;
+        player.z += Math.cos(player.yaw) * player.speed * dt;
+        resolve();
+      }
     }
     findNear();
 
@@ -215,10 +290,11 @@ export const startCity = ({ canvas, minimap, t, copy, onNear, onOpen, onReady, o
     setTurn: (v) => { turn = v; },
     setZoom: (v) => { zoom = v; },
     openNear: () => near && onOpen?.(near),
+    goTo,
     teleport: (id) => {
       const p = world.pois.find((q) => q.id === id);
       if (!p) return;
-      player.x = p.door.x + p.facing[0] * 0.6; player.z = p.door.z + p.facing[1] * 0.6;
+      auto = null; player.x = p.door.x + p.facing[0] * 0.6; player.z = p.door.z + p.facing[1] * 0.6;
       player.yaw = Math.atan2(-p.facing[0], -p.facing[1]); player.speed = 0;
       cam.yaw = Math.atan2(p.facing[0], p.facing[1]) + 0.65; cam.pitch = 0.3; cam.dist = Math.max(cam.dist, 7.5);
       waveUntil = time + 1.8; findNear();
