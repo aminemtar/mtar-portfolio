@@ -34,15 +34,10 @@ export const Hero = () => {
         return () => clearTimeout(timer);
     }, [typed, del, idx, t, lang]);
 
-    const s = t.hero.stack;
-
     return (
         <section className="hero">
             <div className="hero-blobs">
-                <div className="blob blob-peach" />
-                <div className="blob blob-mint" />
                 <div className="blob blob-lavender" />
-                <div className="blob blob-sky" />
             </div>
 
             <div className="hero-inner">
@@ -108,27 +103,6 @@ export const Hero = () => {
                         </svg>
                         <span>Email</span>
                     </a>
-                </div>
-            </div>
-
-            <div className="hero-card-stack">
-                <div className="stack-card stack-1" />
-                <div className="stack-card stack-2" />
-                <div className="stack-card stack-3">
-                    <div className="stack-header">
-                        <span className="stack-dot dot-red" />
-                        <span className="stack-dot dot-yellow" />
-                        <span className="stack-dot dot-green" />
-                        <span className="stack-file">mtar.profile</span>
-                    </div>
-                    <div className="stack-body">
-                        <div className="stack-row"><span className="stack-key">{s.role}</span><span className="stack-val">{s.roleVal}</span></div>
-                        <div className="stack-row"><span className="stack-key">{s.focus}</span><span className="stack-val">{s.focusVal}</span></div>
-                        <div className="stack-row"><span className="stack-key">{s.school}</span><span className="stack-val">{s.schoolVal}</span></div>
-                        <div className="stack-row"><span className="stack-key">{s.grade}</span><span className="stack-val stack-green">{s.gradeVal}</span></div>
-                        <div className="stack-row"><span className="stack-key">{s.shipped}</span><span className="stack-val">{s.shippedVal}</span></div>
-                        <div className="stack-row"><span className="stack-key">{s.stack}</span><span className="stack-val">{s.stackVal}</span></div>
-                    </div>
                 </div>
             </div>
 

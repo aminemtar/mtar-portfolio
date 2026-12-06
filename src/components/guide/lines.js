@@ -44,12 +44,12 @@ export const copyFor = (lang) => COPY[lang] || COPY.en;
 
 /* Sections in page order, with the side of the screen the guide walks on */
 export const SECTIONS = [
-  { id: 'hero', selector: '.hero', side: 1, items: '.hero-title, .avatar-wrap, .hero-top' },
+  { id: 'hero', selector: '.hero', bounds: '.highlights', side: 1, items: '.hero-title, .avatar-wrap, .hero-top' },
   { id: 'work', selector: '#work', side: -1, items: '.project' },
-  { id: 'skills', selector: '#skills', side: 1, items: '.skill-card' },
+  { id: 'skills', selector: '#skills', side: 1, items: '.skill-row' },
   { id: 'experience', selector: '#experience', side: 1, items: '.tl-card' },
   { id: 'education', selector: '#education', side: 1, items: '.edu-entry, .cert-row' },
-  { id: 'contact', selector: '#contact', side: -1, items: '.email-pill, .chip' },
+  { id: 'contact', selector: '#contact', bounds: '.contact-inner', side: -1, items: '.email-pill, .chip' },
 ];
 
 export const describe = (section, element, t, lang) => {
@@ -61,8 +61,8 @@ export const describe = (section, element, t, lang) => {
     const p = t.projects[indexOf('.project')];
     if (p) return [p.title, `${p.date} · ${list(p.tags, 3)}`, p.stores ? `📲 ${p.storesLabel || copy.live}` : copy.screens];
   }
-  if (element.matches('.skill-card')) {
-    const g = t.skillGroups[indexOf('.skill-card')];
+  if (element.matches('.skill-row')) {
+    const g = t.skillsLayout.core[indexOf('.skill-row')];
     if (g) return [g.title, list(g.items, 4)];
   }
   if (element.matches('.tl-card')) {

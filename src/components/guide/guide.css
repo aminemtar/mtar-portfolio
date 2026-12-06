@@ -132,3 +132,5 @@ body.has-guide .footer { padding-bottom: 300px; }
   .guide-close { opacity: 0.85; width: 20px; height: 20px; right: 6%; }
   body.has-guide .footer { padding-bottom: 170px; }
 }
+
+.guide-actor.is-hopping { opacity: 0; }

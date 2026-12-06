@@ -105,6 +105,26 @@ export const translations = {
       galleryLabel: 'Screenshots',
     },
 
+    skillsLayout: {
+      coreLabel: 'Core',
+      coreNote: 'What I ship with every day',
+      alsoLabel: 'Also use',
+      alsoNote: 'Comfortable with, and used on real projects',
+      core: [
+        { title: 'Mobile', items: ['Flutter', 'Dart', 'SwiftUI', 'Kotlin'] },
+        { title: 'Backend & APIs', items: ['Node.js', 'Spring Boot', 'REST APIs', 'PostgreSQL'] },
+        { title: 'Web', items: ['React.js', 'Angular', 'TypeScript'] },
+        { title: 'AI & Image', items: ['OCR', 'Vision Kit', 'TensorFlow'] },
+      ],
+      also: [
+        { title: 'Mobile', items: ['Swift', 'Java (Android)', 'Core ML', 'CoreData', 'Firebase FCM'] },
+        { title: 'Web & backend', items: ['JavaScript', 'HTML', 'CSS', 'NestJS', 'Express', 'Django', 'MongoDB'] },
+        { title: 'AI', items: ['Content analysis', 'AI integration in apps'] },
+        { title: 'Tools & DevOps', items: ['Git', 'GitLab', 'Jenkins', 'Docker', 'Grafana', 'Prometheus', 'CI/CD', 'Clean Architecture', 'Scrum'] },
+      ],
+      languages: { title: 'Languages', items: ['Arabic (Native)', 'French (Professional)', 'English (Professional)'] },
+    },
+
     skillGroups: [
       { title: 'Mobile', items: ['Flutter', 'Dart', 'SwiftUI', 'Swift', 'Kotlin', 'Java (Android)', 'Core ML', 'CoreData', 'Firebase FCM'] },
       { title: 'Frontend', items: ['React.js', 'Angular', 'JavaScript', 'TypeScript', 'HTML', 'CSS'] },
@@ -630,6 +650,26 @@ export const translations = {
       techStack: 'Technologies',
       liveStores: 'Disponible sur les stores',
       galleryLabel: 'Captures d\'écran',
+    },
+
+    skillsLayout: {
+      coreLabel: 'Au quotidien',
+      coreNote: 'Ce avec quoi je livre tous les jours',
+      alsoLabel: 'Aussi utilisés',
+      alsoNote: 'Maîtrisés et utilisés sur de vrais projets',
+      core: [
+        { title: 'Mobile', items: ['Flutter', 'Dart', 'SwiftUI', 'Kotlin'] },
+        { title: 'Backend & APIs', items: ['Node.js', 'Spring Boot', 'REST APIs', 'PostgreSQL'] },
+        { title: 'Web', items: ['React.js', 'Angular', 'TypeScript'] },
+        { title: 'IA & Image', items: ['OCR', 'Vision Kit', 'TensorFlow'] },
+      ],
+      also: [
+        { title: 'Mobile', items: ['Swift', 'Java (Android)', 'Core ML', 'CoreData', 'Firebase FCM'] },
+        { title: 'Web & backend', items: ['JavaScript', 'HTML', 'CSS', 'NestJS', 'Express', 'Django', 'MongoDB'] },
+        { title: 'IA', items: ['Analyse de contenu', 'Intégration IA mobile'] },
+        { title: 'Outils & DevOps', items: ['Git', 'GitLab', 'Jenkins', 'Docker', 'Grafana', 'Prometheus', 'CI/CD', 'Clean Architecture', 'Scrum'] },
+      ],
+      languages: { title: 'Langues', items: ['Arabe (Natif)', 'Français (Professionnel)', 'Anglais (Professionnel)'] },
     },
 
     skillGroups: [
