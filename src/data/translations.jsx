@@ -657,7 +657,7 @@ export const translations = {
         chips: ["38 recettes", "Chef IA", "Cuisine vocale", "FR · EN · AR"],
         shots: 'phones',
         cardGallery: false,
-        gallery: [projectAsset('smartchef-fr-1.jpg'), projectAsset('smartchef-fr-2.jpg')],
+        gallery: [projectAsset('smartchef-fr-1.jpg'), projectAsset('smartchef-fr-2.jpg'), projectAsset('smartchef-fr-3.jpg'), projectAsset('smartchef-fr-4.jpg')],
         storesLabel: 'Disponible sur Google Play',
         stores: [{ name: 'Smart Chef AI', play: 'https://play.google.com/store/apps/details?id=com.aminemtar.smart_chef_ai' }],
         tags: ["Flutter", "Dart", "OpenRouter AI", "Speech & TTS", "Notifications", "AdMob", "GitHub Actions"],
