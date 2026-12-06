@@ -208,10 +208,16 @@ const GROUPS = [
     { id: 'school', layout: 'trio' },
 ];
 
+/* Featured = own products + the three strongest company projects. The rest sits behind a toggle. */
+const FEATURED_WORK = ['smart', 'orange', 'ooredoo'];
+const isFeatured = (p) => p.group === 'products' || FEATURED_WORK.includes(p.id);
+
 export const Projects = () => {
     const { t } = useT();
     const [ref, visible] = useReveal();
     const [activeProject, setActiveProject] = useState(null);
+    const [showAll, setShowAll] = useState(false);
+    const featuredCount = t.projects.filter(isFeatured).length;
 
     return (
         <>
@@ -223,7 +229,8 @@ export const Projects = () => {
                 </div>
 
                 {GROUPS.map((group) => {
-                    const items = t.projects.filter((p) => p.group === group.id);
+                    const items = t.projects.filter((p) => p.group === group.id && (showAll || isFeatured(p)));
+                    if (items.length === 0) return null;
                     const [name, note] = t.sections.groups[group.id];
                     return (
                         <div key={group.id} className="project-group">
@@ -232,7 +239,7 @@ export const Projects = () => {
                                 <span className="group-note">{note}</span>
                                 <span className="group-count">{String(items.length).padStart(2, '0')}</span>
                             </div>
-                            <div className={`projects-grid grid-${group.layout}`}>
+                            <div className={`projects-grid grid-${!showAll && group.id === 'work' ? 'lead' : group.layout}`}>
                                 {items.map((p) => (
                                     <ProjectCard
                                         key={p.id}
@@ -248,6 +255,23 @@ export const Projects = () => {
                         </div>
                     );
                 })}
+
+                <div className="projects-more">
+                    <button
+                        className="projects-more-btn"
+                        onClick={() => setShowAll(!showAll)}
+                        aria-expanded={showAll}
+                    >
+                        {showAll
+                            ? t.sections.showFewer
+                            : `${t.sections.showAllProjects} (${t.projects.length})`}
+                    </button>
+                    {!showAll && (
+                        <span className="projects-more-note">
+                            {t.sections.moreNote(t.projects.length - featuredCount)}
+                        </span>
+                    )}
+                </div>
             </section>
 
             {activeProject && (
