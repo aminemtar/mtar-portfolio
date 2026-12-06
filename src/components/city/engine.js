@@ -50,6 +50,9 @@ export const startCity = ({ canvas, minimap, t, copy, onNear, onOpen, onReady, o
   const keys = new Set();
   let stick = { x: 0, y: 0 };
   let run = false;
+  let latch = false;
+  let turn = 0;
+  let zoom = 0;
   let near = null;
   let waveUntil = 1.2;
   let time = 0;
@@ -118,8 +121,10 @@ export const startCity = ({ canvas, minimap, t, copy, onNear, onOpen, onReady, o
     const dt = Math.min((now - last) / 1000, 0.05);
     last = now;
     time += dt;
+    if (turn) cam.yaw += turn * 1.8 * dt;
+    if (zoom) cam.dist = clamp(cam.dist + zoom * 5 * dt, 3.5, 11);
     const [ix, iz, mag] = input();
-    const target = mag > 0.08 ? (run ? 6.6 : 3.6) * Math.min(1, mag) : 0;
+    const target = mag > 0.08 ? (run || latch ? 6.6 : 3.6) * Math.min(1, mag) : 0;
     player.speed = damp(player.speed, target, 9, dt);
     if (mag > 0.08) {
       const fx = -Math.sin(cam.yaw); const fz = -Math.cos(cam.yaw);
@@ -206,7 +211,9 @@ export const startCity = ({ canvas, minimap, t, copy, onNear, onOpen, onReady, o
   return {
     pois: world.pois,
     setStick: (x, y) => { stick = { x, y }; },
-    setRun: (v) => { run = v; },
+    setRun: (v) => { latch = v; },
+    setTurn: (v) => { turn = v; },
+    setZoom: (v) => { zoom = v; },
     openNear: () => near && onOpen?.(near),
     teleport: (id) => {
       const p = world.pois.find((q) => q.id === id);

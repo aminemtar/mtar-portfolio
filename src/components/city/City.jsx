@@ -65,6 +65,7 @@ export const City = ({ onClose }) => {
   const [ready, setReady] = useState(false);
   const [broken, setBroken] = useState(false);
   const [places, setPlaces] = useState(false);
+  const [running, setRunning] = useState(false);
   const touch = useMemo(isTouch, []);
   const openRef = useRef(null);
   openRef.current = open;
@@ -112,6 +113,12 @@ export const City = ({ onClose }) => {
     setKnob([x, y]);
     game.current?.setStick(x, -y);
   };
+
+  const hold = (method, value) => ({
+    onPointerDown: (e) => { e.currentTarget.setPointerCapture(e.pointerId); game.current?.[method](value); },
+    onPointerUp: () => game.current?.[method](0),
+    onPointerCancel: () => game.current?.[method](0),
+  });
 
   const onMapClick = (e) => {
     const r = e.currentTarget.getBoundingClientRect();
@@ -167,7 +174,7 @@ export const City = ({ onClose }) => {
 
       {!touch && <p className="city-hint">{copy.hint}</p>}
 
-      {touch && (
+      {(
         <div
           ref={pad}
           className="city-pad"
@@ -179,6 +186,14 @@ export const City = ({ onClose }) => {
           <i style={{ transform: `translate(${knob[0] * 34}px, ${knob[1] * 34}px)` }} />
         </div>
       )}
+
+      <div className="city-ctrl" aria-label={copy.controls}>
+        <button type="button" {...hold('setTurn', -1)} aria-label={copy.turnLeft}>⟲</button>
+        <button type="button" {...hold('setTurn', 1)} aria-label={copy.turnRight}>⟳</button>
+        <button type="button" className={running ? 'is-on' : ''} aria-pressed={running} aria-label={copy.run} onClick={() => { game.current?.setRun(!running); setRunning(!running); }}>{copy.runShort}</button>
+        <button type="button" {...hold('setZoom', -1)} aria-label={copy.zoomIn}>＋</button>
+        <button type="button" {...hold('setZoom', 1)} aria-label={copy.zoomOut}>－</button>
+      </div>
 
       {near && !open && (
         <button className="city-prompt" onClick={() => setOpen(near)}>

@@ -24,6 +24,14 @@
 .city-places i { width: 10px; height: 10px; border-radius: 3px; flex: none; }
 .city-pad { position: absolute; left: 22px; bottom: 26px; width: 120px; height: 120px; border-radius: 50%; background: rgba(255, 255, 255, .55); border: 2px solid rgba(255, 255, 255, .9); display: grid; place-items: center; touch-action: none; }
 .city-pad i { width: 52px; height: 52px; border-radius: 50%; background: #14162b; box-shadow: 0 8px 20px rgba(20, 22, 43, .35); }
+.city-ctrl { position: absolute; right: 18px; bottom: 26px; display: grid; grid-template-columns: repeat(3, 48px); gap: 8px; touch-action: none; }
+.city-ctrl button { height: 48px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, .9); background: rgba(255, 255, 255, .7); color: #14162b; font: 700 1.15rem var(--font-sans, Inter, sans-serif); cursor: pointer; backdrop-filter: blur(8px); touch-action: none; padding: 0; }
+.city-ctrl button:active, .city-ctrl button.is-on { background: #14162b; color: #fff; }
+.city-ctrl button:nth-child(3) { font-size: .7rem; }
+.city-ctrl button:nth-child(4) { grid-column: 1; }
+.city-ctrl button:nth-child(5) { grid-column: 2; }
+.city-hint { left: 168px; max-width: 280px; }
+@media (max-width: 1000px) { .city-hint { display: none; } }
 .city-fallback { height: 100%; display: grid; place-content: center; gap: 1rem; text-align: center; padding: 2rem; }
 .city-panel-backdrop { position: absolute; inset: 0; background: rgba(26, 23, 48, .5); backdrop-filter: blur(8px); display: grid; place-items: center; padding: 16px; z-index: 5; }
 .city-panel { position: relative; width: min(640px, 100%); max-height: 88vh; overflow: auto; padding: 2rem; border-radius: 24px; background: #fff; box-shadow: 0 30px 80px rgba(0, 0, 0, .3); user-select: text; -webkit-user-select: text; }
@@ -44,4 +52,26 @@
   .city-map { width: 104px; height: 104px; top: 62px; right: 10px; }
   .city-prompt { bottom: 160px; }
   .city-panel { padding: 1.4rem; }
+}
+
+/* phones held sideways: little height, so controls shrink and the prompt moves to the top */
+@media (max-height: 520px) {
+  .city-top { top: 8px; left: 10px; right: 10px; }
+  .city-top .city-btn { padding: .45rem .8rem; font-size: .78rem; }
+  .city-map { top: 52px; right: 10px; width: 86px; height: 86px; border-width: 2px; }
+  .city-places { top: 52px; left: 10px; max-height: calc(100% - 64px); }
+  .city-pad { left: 18px; bottom: 14px; width: 96px; height: 96px; }
+  .city-pad i { width: 42px; height: 42px; }
+  .city-ctrl { right: 12px; bottom: 14px; grid-template-columns: repeat(3, 40px); gap: 6px; }
+  .city-ctrl button { height: 40px; }
+  .city-prompt { top: 8px; bottom: auto; padding: .45rem .8rem; gap: .6rem; max-width: min(46vw, 460px); animation: none; }
+  .city-prompt > i { height: 32px; }
+  .city-prompt strong { font-size: .88rem; }
+  .city-hint { display: none; }
+  .city-panel { padding: 1rem 1.2rem; max-height: 94vh; }
+  .city-panel h2 { font-size: 1.3rem; }
+}
+@media (max-width: 640px) and (min-height: 521px) {
+  .city-ctrl { right: 12px; grid-template-columns: repeat(3, 44px); }
+  .city-ctrl button { height: 44px; }
 }
