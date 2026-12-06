@@ -61,7 +61,8 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
         return el;
       }),
     );
-    bubbleUntil = time + 6;
+    // On the first screen the greeting is brief, so it does not linger over the profile card.
+    bubbleUntil = time + (section?.id === 'hero' ? 3 : 6);
     talkUntil = time + 4.6;
   };
 
