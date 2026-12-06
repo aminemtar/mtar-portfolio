@@ -84,6 +84,10 @@ export const Hero = () => {
                         </svg>
                         <span>{t.nav.cv} · {lang.toUpperCase()}</span>
                     </a>
+                    <button type="button" className="btn btn-city" onClick={() => window.dispatchEvent(new Event('open-city'))}>
+                        <span aria-hidden="true">🏙️</span>
+                        <span>{t.hero.cityCta}</span>
+                    </button>
                     <a href="#contact" className="btn btn-soft">
                         <span>{t.hero.ctaSoft}</span>
                     </a>

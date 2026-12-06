@@ -1,0 +1,232 @@
+/* The game loop: walking, collisions, camera, the guide, and which building you are standing at. */
+import { createCityRenderer, lookAt, multiply, perspective, translation } from './gl';
+import { buildWorld } from './world';
+import { loadModel } from '../guide/gl';
+import { solvePose } from '../guide/character';
+import { STRIDE_METRES } from '../guide/character';
+
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const damp = (a, b, rate, dt) => a + (b - a) * (1 - Math.exp(-rate * dt));
+const dampAngle = (a, b, rate, dt) => {
+  let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI;
+  return a + d * (1 - Math.exp(-rate * dt));
+};
+const RADIUS = 0.55;
+const NEAR = 7;
+
+export const startCity = ({ canvas, minimap, t, copy, onNear, onOpen, onReady, onError }) => {
+  let renderer;
+  let world;
+  try {
+    renderer = createCityRenderer(canvas);
+    if (!renderer) return null;
+    world = buildWorld(renderer, t, copy);
+  } catch (error) {
+    onError?.(error);
+    return null;
+  }
+  const abort = new AbortController();
+  loadModel(`${import.meta.env.BASE_URL}guide/`, abort.signal).then((m) => { renderer.setCharacter(m); onReady?.(); }).catch(() => onReady?.());
+
+  /* soft shadow under the guide */
+  const shadowCanvas = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
+  { const g = shadowCanvas.getContext('2d'); const grad = g.createRadialGradient(32, 32, 2, 32, 32, 30); grad.addColorStop(0, 'rgb(120,112,140)'); grad.addColorStop(1, 'rgb(255,255,255)'); g.fillStyle = '#fff'; g.fillRect(0, 0, 64, 64); g.fillStyle = grad; g.fillRect(0, 0, 64, 64); }
+  const shadowTexture = renderer.makeTexture(shadowCanvas, { repeat: false, mipmap: false });
+  const shadowVerts = new Float32Array(72);
+  const writeShadow = (x, z) => {
+    const r = 0.95; const y = 0.16;
+    const c = [[x - r, z + r, 0, 0], [x + r, z + r, 1, 0], [x + r, z - r, 1, 1], [x - r, z - r, 0, 1]];
+    let o = 0;
+    for (const i of [0, 1, 2, 0, 2, 3]) { const [px, pz, u, v] = c[i]; shadowVerts.set([px, y, pz, 0, 1, 0, u, v, 1, 1, 1, 0], o); o += 12; }
+  };
+  writeShadow(0, 0);
+  const shadowMesh = renderer.makeMesh(shadowVerts.slice());
+  const batches = [...world.batches, { mesh: shadowMesh, texture: shadowTexture, flat: true, blend: true }];
+
+  const player = { x: 0, z: 13, yaw: Math.PI, speed: 0 };
+  const cam = { yaw: 0, pitch: 0.3, dist: 6.5 };
+  const pose = { time: 0, phase: 0, walk: 0, bodyYaw: Math.PI, headYaw: 0, headPitch: 0, hop: 0, wave: 0, talk: 0, point: 0, pointSide: 1 };
+  const keys = new Set();
+  let stick = { x: 0, y: 0 };
+  let run = false;
+  let near = null;
+  let waveUntil = 1.2;
+  let time = 0;
+  let last = performance.now();
+  let frame = 0;
+  let stopped = false;
+
+  const resolve = () => {
+    for (const c of world.colliders) {
+      if (player.x > c.minX - RADIUS && player.x < c.maxX + RADIUS && player.z > c.minZ - RADIUS && player.z < c.maxZ + RADIUS) {
+        const left = player.x - (c.minX - RADIUS); const right = c.maxX + RADIUS - player.x;
+        const top = player.z - (c.minZ - RADIUS); const bottom = c.maxZ + RADIUS - player.z;
+        const m = Math.min(left, right, top, bottom);
+        if (m === left) player.x = c.minX - RADIUS; else if (m === right) player.x = c.maxX + RADIUS;
+        else if (m === top) player.z = c.minZ - RADIUS; else player.z = c.maxZ + RADIUS;
+      }
+    }
+    player.x = clamp(player.x, -world.bounds, world.bounds);
+    player.z = clamp(player.z, -world.bounds, world.bounds);
+  };
+
+  const inside = (x, z) => world.colliders.some((c) => x > c.minX && x < c.maxX && z > c.minZ && z < c.maxZ);
+
+  const input = () => {
+    let ix = (keys.has('KeyD') || keys.has('ArrowRight') ? 1 : 0) - (keys.has('KeyA') || keys.has('ArrowLeft') ? 1 : 0);
+    let iz = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
+    ix += stick.x; iz += stick.y;
+    const l = Math.hypot(ix, iz);
+    if (l > 1) { ix /= l; iz /= l; }
+    return [ix, iz, l];
+  };
+
+  const findNear = () => {
+    let best = null; let bestD = NEAR;
+    for (const p of world.pois) {
+      const d = Math.hypot(p.door.x - player.x, p.door.z - player.z);
+      if (d < bestD) { best = p; bestD = d; }
+    }
+    if (best !== near) {
+      near = best;
+      if (near) waveUntil = time + 1.8;
+      onNear?.(near);
+    }
+  };
+
+  const drawMap = () => {
+    if (!minimap) return;
+    const g = minimap.getContext('2d'); const S = minimap.width; const k = S / (world.bounds * 2 + 24); const c = S / 2;
+    g.clearRect(0, 0, S, S);
+    g.fillStyle = '#dff0e3'; g.fillRect(0, 0, S, S);
+    g.fillStyle = '#b9b7c9'; g.fillRect(c - 7 * k, 0, 14 * k, S); g.fillRect(0, c - 7 * k, S, 14 * k);
+    g.beginPath(); g.arc(c, c, 17 * k, 0, 7); g.fillStyle = '#ece8f0'; g.fill();
+    for (const p of world.pois) {
+      g.fillStyle = p === near ? '#14162b' : p.color;
+      g.save(); g.translate(c + p.x * k, c + p.z * k); g.rotate(Math.atan2(p.facing[0], p.facing[1]) * -1 + Math.PI);
+      g.fillRect(-p.w * k / 2, -p.d * k / 2, p.w * k, p.d * k); g.restore();
+    }
+    g.save(); g.translate(c + player.x * k, c + player.z * k); g.rotate(-player.yaw + Math.PI);
+    g.fillStyle = '#14162b'; g.beginPath(); g.moveTo(0, -6); g.lineTo(5, 5); g.lineTo(0, 2); g.lineTo(-5, 5); g.closePath(); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 1.5; g.stroke(); g.restore();
+  };
+
+  const tick = (now) => {
+    if (stopped) return;
+    frame = requestAnimationFrame(tick);
+    const dt = Math.min((now - last) / 1000, 0.05);
+    last = now;
+    time += dt;
+    const [ix, iz, mag] = input();
+    const target = mag > 0.08 ? (run ? 6.6 : 3.6) * Math.min(1, mag) : 0;
+    player.speed = damp(player.speed, target, 9, dt);
+    if (mag > 0.08) {
+      const fx = -Math.sin(cam.yaw); const fz = -Math.cos(cam.yaw);
+      const rx = Math.cos(cam.yaw); const rz = -Math.sin(cam.yaw);
+      const dx = fx * iz + rx * ix; const dz = fz * iz + rz * ix;
+      player.yaw = dampAngle(player.yaw, Math.atan2(dx, dz), 12, dt);
+      player.x += dx / Math.hypot(dx, dz) * player.speed * dt;
+      player.z += dz / Math.hypot(dx, dz) * player.speed * dt;
+      resolve();
+    } else if (player.speed > 0.05) {
+      player.x += Math.sin(player.yaw) * player.speed * dt;
+      player.z += Math.cos(player.yaw) * player.speed * dt;
+      resolve();
+    }
+    findNear();
+
+    const walking = player.speed > 0.4;
+    pose.walk = damp(pose.walk, walking ? 1 : 0, 9, dt);
+    if (pose.walk > 0.02) pose.phase += (player.speed / STRIDE_METRES) * Math.PI * 2 * dt;
+    pose.bodyYaw = player.yaw;
+    pose.time = time;
+    pose.wave = damp(pose.wave, !walking && time < waveUntil ? 1 : 0, 7, dt);
+    const bones = solvePose(pose);
+
+    // camera behind the guide, pulled in when a wall is in the way
+    const tx = player.x; const ty = 1.5; const tz = player.z;
+    const dir = [Math.sin(cam.yaw) * Math.cos(cam.pitch), Math.sin(cam.pitch), Math.cos(cam.yaw) * Math.cos(cam.pitch)];
+    let dist = cam.dist;
+    while (dist > 1.6 && (inside(tx + dir[0] * dist, tz + dir[2] * dist) && ty + dir[1] * dist < 40)) dist -= 0.4;
+    const eye = [tx + dir[0] * dist, Math.max(0.7, ty + dir[1] * dist), tz + dir[2] * dist];
+    const width = canvas.clientWidth; const height = canvas.clientHeight;
+    renderer.resize(width, height);
+    const view = lookAt(eye, [tx, ty, tz]);
+    const vp = multiply(perspective(0.95, width / Math.max(height, 1), 0.4, 600), view);
+
+    writeShadow(player.x, player.z);
+    renderer.updateMesh(shadowMesh, shadowVerts);
+    renderer.render({
+      vp, cam: eye, world: translation([player.x, 0.1, player.z]), bones,
+      sky: { top: [0.55, 0.69, 0.98], bottom: [0.98, 0.89, 0.92] },
+      fog: { color: [0.94, 0.89, 0.95], near: 45, far: 230 },
+      sun: [0.45, 0.78, 0.43], batches,
+    });
+    drawMap();
+  };
+
+  /* ---------- input ---------- */
+  const onKey = (e) => {
+    if (e.target?.closest?.('input, textarea')) return;
+    if (e.type === 'keydown') {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
+      keys.add(e.code);
+      if (e.code === 'KeyE' || e.code === 'Enter') { if (near && !e.repeat) onOpen?.(near); }
+      if (e.code === 'KeyQ') cam.yaw -= 0.25;
+      if (e.code === 'KeyR') cam.yaw += 0.25;
+    } else keys.delete(e.code);
+    run = e.shiftKey;
+  };
+  let drag = null;
+  const onDown = (e) => { drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; canvas.setPointerCapture?.(e.pointerId); };
+  const onMove = (e) => {
+    if (!drag || drag.id !== e.pointerId) return;
+    cam.yaw -= (e.clientX - drag.x) * 0.006;
+    cam.pitch = clamp(cam.pitch + (e.clientY - drag.y) * 0.004, 0.06, 1.0);
+    drag.x = e.clientX; drag.y = e.clientY;
+  };
+  const onUp = () => { drag = null; };
+  const onWheel = (e) => { e.preventDefault(); cam.dist = clamp(cam.dist + e.deltaY * 0.005, 3.5, 11); };
+  window.addEventListener('keydown', onKey);
+  window.addEventListener('keyup', onKey);
+  canvas.addEventListener('pointerdown', onDown);
+  canvas.addEventListener('pointermove', onMove);
+  canvas.addEventListener('pointerup', onUp);
+  canvas.addEventListener('pointercancel', onUp);
+  canvas.addEventListener('wheel', onWheel, { passive: false });
+  frame = requestAnimationFrame(tick);
+
+  return {
+    pois: world.pois,
+    setStick: (x, y) => { stick = { x, y }; },
+    setRun: (v) => { run = v; },
+    openNear: () => near && onOpen?.(near),
+    teleport: (id) => {
+      const p = world.pois.find((q) => q.id === id);
+      if (!p) return;
+      player.x = p.door.x + p.facing[0] * 0.6; player.z = p.door.z + p.facing[1] * 0.6;
+      player.yaw = Math.atan2(-p.facing[0], -p.facing[1]); player.speed = 0;
+      cam.yaw = Math.atan2(p.facing[0], p.facing[1]); cam.pitch = 0.22;
+      waveUntil = time + 1.8; findNear();
+    },
+    pickFromMap: (nx, nz) => {
+      const x = (nx - 0.5) * (world.bounds * 2 + 24); const z = (nz - 0.5) * (world.bounds * 2 + 24);
+      let best = null; let bd = 22;
+      for (const p of world.pois) { const d = Math.hypot(p.x - x, p.z - z); if (d < bd) { best = p; bd = d; } }
+      return best?.id;
+    },
+    stop: () => {
+      stopped = true;
+      cancelAnimationFrame(frame);
+      abort.abort();
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKey);
+      canvas.removeEventListener('pointerdown', onDown);
+      canvas.removeEventListener('pointermove', onMove);
+      canvas.removeEventListener('pointerup', onUp);
+      canvas.removeEventListener('pointercancel', onUp);
+      canvas.removeEventListener('wheel', onWheel);
+      renderer.dispose();
+    },
+  };
+};

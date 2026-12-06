@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { Suspense, lazy, useCallback, useEffect, useState } from 'react';
 import './App.css';
 
 // Layout
@@ -18,10 +18,26 @@ import { Experience } from './components/sections/Experience';
 import { Education } from './components/sections/Education';
 import { Contact } from './components/sections/Contact';
 
+const City = lazy(() => import('./components/city/City'));
+
 // Context
 import { LanguageProvider } from './context/LanguageContext';
 
 function App() {
+  const [cityOpen, setCityOpen] = useState(() => typeof window !== 'undefined' && window.location.hash === '#city');
+  const openCity = useCallback(() => {
+    window.history.replaceState(null, '', '#city');
+    setCityOpen(true);
+  }, []);
+  const closeCity = useCallback(() => {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    setCityOpen(false);
+  }, []);
+  useEffect(() => {
+    window.addEventListener('open-city', openCity);
+    return () => window.removeEventListener('open-city', openCity);
+  }, [openCity]);
+
   return (
     <LanguageProvider>
       <div className="site">
@@ -37,7 +53,13 @@ function App() {
         <Education />
         <Contact />
         <Footer />
-        <Guide />
+        {cityOpen ? (
+          <Suspense fallback={null}>
+            <City onClose={closeCity} />
+          </Suspense>
+        ) : (
+          <Guide />
+        )}
       </div>
     </LanguageProvider>
   );

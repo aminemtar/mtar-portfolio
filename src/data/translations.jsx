@@ -42,6 +42,7 @@ export const translations = {
         </>
       ),
       ctaPrimary: 'See my work',
+      cityCta: 'Walk my city',
       ctaSoft: 'Get in touch',
       roles: [
         'Software Engineer',
@@ -103,6 +104,28 @@ export const translations = {
       techStack: 'Tech stack',
       liveStores: 'Live on the stores',
       galleryLabel: 'Screenshots',
+    },
+
+    city: {
+      title: 'Walk my city',
+      back: 'Back to the portfolio',
+      places: 'Places',
+      map: 'Map: click a building to go there',
+      loading: 'Building the city…',
+      unsupported: 'Your browser could not start the 3D city. The normal portfolio has everything.',
+      hint: 'WASD or arrows to walk · Shift to run · drag to look · E to enter a building',
+      press: 'Press E',
+      tap: 'Tap to enter',
+      cv: 'Download my CV',
+      contactTitle: 'Contact HQ',
+      contactSub: "Let's build something together. I usually reply the same day.",
+      kinds: { experience: 'Experience', project: 'Projects', education: 'Education', contact: 'Contact' },
+      districts: {
+        north: ['EXPERIENCE', 'Where I have worked'],
+        east: ['MY PRODUCTS', 'Apps I build and ship'],
+        west: ['CLIENT WORK', 'Delivered inside teams'],
+        south: ['LAB & CAMPUS', 'Games, side builds, school'],
+      },
     },
 
     skillGroups: [
@@ -569,6 +592,7 @@ export const translations = {
         </>
       ),
       ctaPrimary: 'Voir mes projets',
+      cityCta: 'Parcourir ma ville',
       ctaSoft: 'Me contacter',
       roles: [
         'Ingénieur Informatique',
@@ -630,6 +654,28 @@ export const translations = {
       techStack: 'Technologies',
       liveStores: 'Disponible sur les stores',
       galleryLabel: 'Captures d\'écran',
+    },
+
+    city: {
+      title: 'Parcourir ma ville',
+      back: 'Retour au portfolio',
+      places: 'Lieux',
+      map: 'Carte : cliquez sur un bâtiment pour y aller',
+      loading: 'Construction de la ville…',
+      unsupported: "Votre navigateur n'a pas pu lancer la ville 3D. Le portfolio classique contient tout.",
+      hint: 'ZQSD ou flèches pour marcher · Maj pour courir · glisser pour regarder · E pour entrer',
+      press: 'Appuyez sur E',
+      tap: 'Touchez pour entrer',
+      cv: 'Télécharger mon CV',
+      contactTitle: 'QG Contact',
+      contactSub: 'Construisons quelque chose ensemble. Je réponds en général le jour même.',
+      kinds: { experience: 'Expérience', project: 'Projets', education: 'Formation', contact: 'Contact' },
+      districts: {
+        north: ['EXPÉRIENCE', "Là où j'ai travaillé"],
+        east: ['MES PRODUITS', 'Apps que je crée et publie'],
+        west: ['PROJETS CLIENTS', 'Livrés en équipe'],
+        south: ['LAB & CAMPUS', "Jeux, side projects, école"],
+      },
     },
 
     skillGroups: [
