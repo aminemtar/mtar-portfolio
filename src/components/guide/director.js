@@ -29,6 +29,7 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
   let section = SECTIONS[0];
   let focus = null;
   let pending = { element: null, since: 0 };
+  let candidate = { section: null, since: 0 };
   let spoken = '';
   let waveUntil = 3;
   let pointUntil = 0;
@@ -94,7 +95,10 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
           const el = document.querySelector(s.selector);
           return el && el.getBoundingClientRect().top <= probe;
         });
-    if (found && found !== section) {
+    if (found !== candidate.section) candidate = { section: found, since: time };
+    // Commit to a new section only once the visitor has settled there, so fast scrolling
+    // does not send him running back and forth.
+    if (found && found !== section && (atEnd || time - candidate.since > 0.5)) {
       section = found;
       setFocus(null);
       cycle = 0;
@@ -160,33 +164,27 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
     /* ---- where to walk ---- */
     const vw = document.documentElement.clientWidth;
     const vh = window.innerHeight;
-    const el = document.querySelector(section.selector);
-    const rect = el?.getBoundingClientRect();
-    const progress = rect ? clamp((vh * 0.55 - rect.top) / rect.height, 0, 1) : 0;
     const narrow = vw < 760;
-    // On phones the first screen belongs to the pitch and buttons: he walks in once the visitor scrolls.
-    const away = narrow && window.scrollY < 120;
-    actor.classList.toggle('is-away', away);
-    const zone = vw * (narrow ? 0.14 : 0.1);
+    const away = false;
+    // One fixed station per section: he walks there once, then stays put while the visitor reads.
     const edge = narrow ? 2 : 14;
-    const targetX = section.side < 0
-      ? edge + progress * zone
-      : vw - size.w - edge - (1 - progress) * zone;
-    if (x === null || still) x = targetX;
+    const targetX = section.side < 0 ? edge : vw - size.w - edge;
+    // On load he walks in from the nearest screen edge instead of appearing.
+    if (x === null) x = still ? targetX : (section.side < 0 ? -size.w : vw);
+    if (still) x = targetX;
 
     const gap = targetX - x;
     const speed = clamp(gap * 3, -size.h * 1.35, size.h * 1.35);
     x += speed * dt;
     const travelling = !still && Math.abs(gap) > 6;
-    const strolling = !still && time - scrolledAt < 0.18;
-    pose.walk = damp(pose.walk, travelling || strolling ? 1 : 0, 9, dt);
+    pose.walk = damp(pose.walk, travelling ? 1 : 0, 9, dt);
     // Match the steps to the ground covered, so the feet do not skate.
     const stridePixels = (STRIDE_METRES / VIEW_METRES) * size.h;
     const cadence = travelling
       ? clamp((Math.abs(speed) / stridePixels) * 2 * Math.PI, 4.5, 10.5)
       : (2 * Math.PI) / CYCLE_SECONDS;
     if (pose.walk > 0.02) pose.phase += cadence * dt;
-    const heading = travelling ? Math.sign(gap) : scrollDirection;
+    const heading = Math.sign(gap) || scrollDirection;
 
     /* ---- what to look at ---- */
     const eyeLevel = { x: x + size.w / 2, y: vh - size.h * 0.9 };
