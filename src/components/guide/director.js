@@ -25,11 +25,6 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
   };
   const mouse = { x: 0, y: 0, moved: -10, over: null };
   let size = { w: 0, h: 0 };
-  let lane = { width: 170, center: 85 };
-  const LANE_MIN_VIEWPORT = 1280;
-  let snapping = false;
-  let snapUntil = 0;
-  const LANE_MAX = 190;
   let x = null;
   let section = SECTIONS[0];
   let focus = null;
@@ -167,30 +162,18 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
     const el = document.querySelector(section.selector);
     const rect = el?.getBoundingClientRect();
     const progress = rect ? clamp((vh * 0.55 - rect.top) / rect.height, 0, 1) : 0;
-    // He only walks where there is a side margin, so he never stands over text or cards.
-    const away = vw < LANE_MIN_VIEWPORT;
+    const narrow = vw < 760;
+    // On phones the first screen belongs to the pitch and buttons: he walks in once the visitor scrolls.
+    const away = narrow && window.scrollY < 120;
     actor.classList.toggle('is-away', away);
-    const boundsEl = document.querySelector(section.bounds || section.selector) || el;
-    const bs = boundsEl ? getComputedStyle(boundsEl) : null;
-    const contentLeft = boundsEl ? boundsEl.getBoundingClientRect().left + (section.bounds ? 0 : parseFloat(bs.paddingLeft) || 0) : 0;
-    const contentRight = boundsEl ? boundsEl.getBoundingClientRect().right - (section.bounds ? 0 : parseFloat(bs.paddingRight) || 0) : vw;
-    const laneWidth = Math.min(section.side < 0 ? contentLeft : vw - contentRight, LANE_MAX);
-    lane = { width: laneWidth, center: section.side < 0 ? contentLeft - laneWidth / 2 : contentRight + laneWidth / 2 };
-    const targetX = lane.center - size.w / 2;
+    const zone = vw * (narrow ? 0.14 : 0.1);
+    const edge = narrow ? 2 : 14;
+    const targetX = section.side < 0
+      ? edge + progress * zone
+      : vw - size.w - edge - (1 - progress) * zone;
     if (x === null || still) x = targetX;
-    // Changing sides: fade out, reappear in the other margin. He never strolls across the page.
-    if (!snapping && Math.abs(targetX - x) > vw * 0.3) {
-      snapping = true;
-      snapUntil = now + 380;
-      actor.classList.add('is-hopping');
-    }
-    if (snapping && now >= snapUntil) {
-      snapping = false;
-      x = targetX;
-      actor.classList.remove('is-hopping');
-    }
 
-    const gap = snapping ? 0 : targetX - x;
+    const gap = targetX - x;
     const speed = clamp(gap * 3, -size.h * 1.35, size.h * 1.35);
     x += speed * dt;
     const travelling = !still && Math.abs(gap) > 6;
@@ -248,12 +231,11 @@ export const startDirector = ({ canvas, actor, bubble, getText, onError }) => {
     actor.style.transform = `translate3d(${x.toFixed(1)}px, 0, 0)`;
 
     const showBubble = time < bubbleUntil || actor.matches(':hover');
-    bubble.classList.toggle('is-open', !away && !snapping && showBubble && spoken !== '');
-    bubble.style.maxWidth = `${Math.max(120, lane.width - 14)}px`;
+    bubble.classList.toggle('is-open', !away && showBubble && spoken !== '');
     const width = bubble.offsetWidth;
-    const left = clamp(lane.center - width / 2, 6, Math.max(6, vw - width - 6));
+    const left = clamp(x + size.w / 2 - width / 2, 8, Math.max(8, vw - width - 8));
     bubble.style.transform = `translate3d(${left.toFixed(1)}px, 0, 0)`;
-    bubble.style.setProperty('--tail', `${clamp(lane.center - left, 14, width - 14)}px`);
+    bubble.style.setProperty('--tail', `${clamp(x + size.w / 2 - left, 18, width - 18)}px`);
   };
 
   const onMove = (e) => {
