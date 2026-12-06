@@ -16,6 +16,7 @@ export const translations = {
       education: 'Education',
       contact: 'Contact',
       hire: 'Hire me',
+      menu: 'Sections',
       cv: 'My CV',
     },
 
@@ -543,6 +544,7 @@ export const translations = {
       education: 'Formation',
       contact: 'Contact',
       hire: 'Me recruter',
+      menu: 'Sections',
       cv: 'Mon CV',
     },
 
