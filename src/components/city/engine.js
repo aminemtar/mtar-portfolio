@@ -15,7 +15,7 @@ const dampAngle = (a, b, rate, dt) => {
 const RADIUS = 0.55;
 const NEAR = 7;
 
-export const startCity = ({ mood: initialMood = 'golden', onTravel, canvas, minimap, t, copy, onNear, onOpen, onReady, onError }) => {
+export const startCity = ({ intro = false, mood: initialMood = 'golden', onTravel, canvas, minimap, t, copy, onNear, onOpen, onReady, onError }) => {
   let renderer;
   let world;
   try {
@@ -60,8 +60,8 @@ export const startCity = ({ mood: initialMood = 'golden', onTravel, canvas, mini
   };
   const softTex = sprite((x, y) => { const r = Math.min(1, Math.hypot(x, y)); return (1 - r) * (1 - r) * (1 - r * 0.2); });
   const ringTex = sprite((x, y) => { const r = Math.hypot(x, y); const d = Math.abs(r - 0.72); return Math.max(0, 1 - d / 0.14) * (r < 0.95 ? 1 : 0) + Math.max(0, 0.25 * (1 - r)); });
-  const softGlow = renderer.makeGlow(700);
-  const ringGlow = renderer.makeGlow(8);
+  const softGlow = renderer.makeGlow(1300);
+  const ringGlow = renderer.makeGlow(48);
   const markerMesh = renderer.makeMesh(new Float32Array(world.pois.length * 24 * 12));
   const markerVerts = new Float32Array(world.pois.length * 24 * 12);
   batches.push({ mesh: markerMesh, texture: world.plainTexture, flat: true });
@@ -134,7 +134,9 @@ export const startCity = ({ mood: initialMood = 'golden', onTravel, canvas, mini
     onTravel?.(id);
   };
   const cancelAuto = () => { if (auto) { auto = null; onTravel?.(null); } };
-  let waveUntil = 1.2;
+  let waveUntil = intro ? 1e9 : 1.2;
+  let introLeave = intro ? 0 : 1;
+  let entering = false;
   let time = 0;
   let last = performance.now();
   let frame = 0;
@@ -203,7 +205,9 @@ export const startCity = ({ mood: initialMood = 'golden', onTravel, canvas, mini
     time += dt;
     if (turn) cam.yaw += turn * 1.8 * dt;
     if (zoom) cam.dist = clamp(cam.dist + zoom * 5 * dt, 3.5, 11);
-    const [ix, iz, mag] = input();
+    if (entering && introLeave < 1) introLeave = Math.min(1, introLeave + dt / 2.8);
+    const [ix, iz, mag0] = input();
+    const mag = introLeave < 1 ? 0 : mag0;
     if (auto && mag > 0.08) cancelAuto();
     if (auto) {
       const wp = auto.path[auto.i];
@@ -265,7 +269,16 @@ export const startCity = ({ mood: initialMood = 'golden', onTravel, canvas, mini
     const eye = [tx + dir[0] * dist, Math.max(0.7, ty + dir[1] * dist), tz + dir[2] * dist];
     const width = canvas.clientWidth; const height = canvas.clientHeight;
     renderer.resize(width, height);
-    const view = lookAt(eye, [tx, ty, tz]);
+    const target = [tx, ty, tz];
+    if (introLeave < 1) {
+      // opening shot: a slow orbit round the fountain, then a swoop down behind the guide
+      const e = introLeave * introLeave * (3 - 2 * introLeave);
+      const a = 0.5 + time * 0.11;
+      const orbitEye = [Math.cos(a) * 15, 8.5 + Math.sin(time * 0.4) * 0.8, Math.sin(a) * 15 + 3];
+      const orbitAt = [0, 4.2, 0];
+      for (let i = 0; i < 3; i += 1) { eye[i] = orbitEye[i] + (eye[i] - orbitEye[i]) * e; target[i] = orbitAt[i] + (target[i] - orbitAt[i]) * e; }
+    }
+    const view = lookAt(eye, target);
     const vp = multiply(perspective(0.95, width / Math.max(height, 1), 0.4, 600), view);
 
     writeShadow(player.x, player.z);
@@ -308,13 +321,48 @@ export const startCity = ({ mood: initialMood = 'golden', onTravel, canvas, mini
       const c = brand.get(near.id); const k = 1 + 0.08 * Math.sin(time * 5);
       flat(ringGlow, near.door.x, 0.24, near.door.z, 3.1 * k, c, 1.3);
     }
-    for (let i = 0; i < 26; i++) {
-      const ang = i * 2.39996; const u = (time * 0.5 + i * 0.0385) % 1; const reach = 0.7 + (0.55 + 0.45 * ((i * 0.37) % 1)) * 3.7;
-      billboard(softGlow, Math.cos(ang) * reach * u, 0.75 + 4 * u * (1 - u) * 2.5, Math.sin(ang) * reach * u, 0.3, [0.7, 0.88, 1], 0.9);
-    }
-    for (let j = 0; j < 9; j++) {
-      const u = (time * 0.8 + j / 9) % 1;
-      billboard(softGlow, Math.sin(j * 4.1) * 0.25 * u, 0.9 + 4 * Math.sin(u * Math.PI) * 1.35, Math.cos(j * 4.1) * 0.25 * u, 0.34, [0.8, 0.93, 1], 0.95);
+    // fountain: a tall jet, arcs spilling from the bowl, jets from the rim, ripples, mist and glints
+    {
+      const WATER = [0.6, 0.83, 1]; const BOWL = 2.75; const SURF = 0.69;
+      const hash = (n) => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+      for (let k = 0; k < 34; k++) {
+        const u = k / 33; const wob = Math.sin(time * 7 + k * 0.6) * 0.035 * u;
+        billboard(softGlow, wob, BOWL + u * 3.4, wob * 0.6, 0.26 * (1 - 0.5 * u) + 0.08, WATER, 0.75 * (1 - 0.4 * u) + 0.12 * Math.sin(time * 9 + k));
+      }
+      for (let i = 0; i < 12; i++) {
+        const u = (time * 1.1 + i / 12) % 1; const ang = i * 0.5236 + time * 0.0;
+        billboard(softGlow, Math.cos(ang * 5) * 0.12 * u, BOWL + 3.4 + 0.9 * u - 2.8 * u * u, Math.sin(ang * 5) * 0.12 * u + Math.cos(ang) * 1.1 * u, 0.1, [0.85, 0.95, 1], 0.8);
+      }
+      for (let a = 0; a < 12; a++) {
+        const ang = a * (Math.PI / 6) + 0.12; const reach = 3.5 + 0.35 * Math.sin(a * 2.3);
+        for (let k = 0; k < 15; k++) {
+          const p = (k / 15 + time * 0.5 + a * 0.083) % 1;
+          const r = 1.3 + p * (reach - 1.3); const y = BOWL + 2.4 * p * (1 - p) - (BOWL - SURF) * p * p;
+          billboard(softGlow, Math.cos(ang) * r, y, Math.sin(ang) * r, 0.15 + 0.04 * Math.sin(k + time * 6), WATER, 0.62);
+        }
+        const f = (time * 0.5 + a * 0.083) % 1; const lx = Math.cos(ang) * reach; const lz = Math.sin(ang) * reach;
+        flat(ringGlow, lx, SURF + 0.02, lz, 0.25 + f * 0.9, [0.7, 0.9, 1], (1 - f) * 0.55);
+        if (f < 0.28) billboard(softGlow, lx, SURF + 0.15, lz, 0.28 * (1 - f * 3), [1, 1, 1], 0.7);
+      }
+      for (let j = 0; j < 14; j++) {
+        const ang = j * (Math.PI * 2 / 14) + 0.2;
+        for (let k = 0; k < 8; k++) {
+          const p = (k / 8 + time * 0.55 + j * 0.07) % 1;
+          const r = 4.5 - p * 1.5; const y = SURF + 4 * p * (1 - p) * 1.7;
+          billboard(softGlow, Math.cos(ang) * r, y, Math.sin(ang) * r, 0.12, WATER, 0.6);
+        }
+        const f = (time * 0.55 + j * 0.07) % 1; const lx = Math.cos(ang) * 3; const lz = Math.sin(ang) * 3;
+        flat(ringGlow, lx, SURF + 0.02, lz, 0.2 + f * 0.7, [0.7, 0.9, 1], (1 - f) * 0.4);
+      }
+      for (let i = 0; i < 10; i++) {
+        const u = (time * 0.18 + i * 0.1) % 1; const ang = i * 0.63;
+        billboard(softGlow, Math.cos(ang) * 3.4, 0.9 + u * 1.7, Math.sin(ang) * 3.4, 2.2, [0.8, 0.9, 1], 0.045 * (1 - u));
+      }
+      for (let i = 0; i < 9; i++) {
+        const seed = Math.floor(time * 6 + i * 13); const ang = hash(seed) * 6.283; const rr = 0.8 + hash(seed + 7) * 3.7;
+        const f = (time * 6 + i * 13) % 1;
+        billboard(softGlow, Math.cos(ang) * rr, SURF + 0.06, Math.sin(ang) * rr, 0.2, [1, 1, 1], 0.9 * Math.sin(f * Math.PI));
+      }
     }
 
     // floating diamonds above every building
@@ -355,14 +403,15 @@ export const startCity = ({ mood: initialMood = 'golden', onTravel, canvas, mini
     if (e.type === 'keydown') {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
       keys.add(e.code);
-      if (e.code === 'KeyE' || e.code === 'Enter') { if (near && !e.repeat) onOpen?.(near); }
+      if (e.code === 'KeyE' || e.code === 'Enter') { if (near && !e.repeat && introLeave >= 1) onOpen?.(near); }
       if (e.code === 'KeyQ') cam.yaw -= 0.25;
       if (e.code === 'KeyR') cam.yaw += 0.25;
     } else keys.delete(e.code);
     run = e.shiftKey;
   };
   let drag = null;
-  const onDown = (e) => { drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; canvas.setPointerCapture?.(e.pointerId); };
+  const onDown = (e) => {
+    if (introLeave < 1) return; drag = { x: e.clientX, y: e.clientY, id: e.pointerId }; canvas.setPointerCapture?.(e.pointerId); };
   const onMove = (e) => {
     if (!drag || drag.id !== e.pointerId) return;
     cam.yaw -= (e.clientX - drag.x) * 0.006;
@@ -389,7 +438,8 @@ export const startCity = ({ mood: initialMood = 'golden', onTravel, canvas, mini
     setTurn: (v) => { turn = v; },
     setZoom: (v) => { zoom = v; },
     openNear: () => near && onOpen?.(near),
-    goTo,
+    goTo: (id) => { if (introLeave >= 1) goTo(id); },
+    enter: () => { if (entering) return; entering = true; waveUntil = time + 2.4; },
     teleport: (id) => {
       const p = world.pois.find((q) => q.id === id);
       if (!p) return;

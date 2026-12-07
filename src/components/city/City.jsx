@@ -17,6 +17,9 @@ const MoodIcon = ({ mood }) => (
   </svg>
 );
 
+const INTRO_KEY = 'city-intro-seen';
+const introSeen = () => { try { return sessionStorage.getItem(INTRO_KEY) === '1'; } catch { return false; } };
+
 const isTouch = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 
 /* ---------- details shown when you walk into a building that is not a project ---------- */
@@ -79,6 +82,9 @@ export const City = ({ onClose }) => {
   const [places, setPlaces] = useState(false);
   const [running, setRunning] = useState(false);
   const [going, setGoing] = useState(null);
+  const [intro, setIntro] = useState(() => !introSeen());
+  const [leaving, setLeaving] = useState(false);
+  const introRef = useRef(intro);
   const [mood, setMood] = useState(readMood);
   const moodRef = useRef(mood);
   moodRef.current = mood;
@@ -90,6 +96,7 @@ export const City = ({ onClose }) => {
     const instance = startCity({
       canvas: canvasRef.current,
       mood: moodRef.current,
+      intro: introRef.current,
       minimap: mapRef.current,
       t,
       copy,
@@ -116,6 +123,14 @@ export const City = ({ onClose }) => {
     document.body.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, [onClose]);
+
+  const enterCity = () => {
+    if (leaving) return;
+    setLeaving(true);
+    game.current?.enter();
+    try { sessionStorage.setItem(INTRO_KEY, '1'); } catch { /* shown again next time */ }
+    window.setTimeout(() => setIntro(false), 1400);
+  };
 
   const nextMood = () => {
     const next = MOOD_ORDER[(MOOD_ORDER.indexOf(mood) + 1) % MOOD_ORDER.length];
@@ -184,9 +199,24 @@ export const City = ({ onClose }) => {
   }
 
   return (
-    <div className="city" role="dialog" aria-label={copy.title}>
+    <div className={`city ${intro ? 'is-intro' : ''}`} role="dialog" aria-label={copy.title}>
       <canvas ref={canvasRef} className="city-canvas" />
       {!ready && <div className="city-loading">{copy.loading}</div>}
+
+      {intro && ready && (
+        <div className={`city-intro ${leaving ? 'is-leaving' : ''}`}>
+          <div className="city-intro-copy">
+            <span className="city-intro-eyebrow">{copy.intro.eyebrow}</span>
+            <h1>{copy.intro.name}<em>{copy.intro.city}</em></h1>
+            <p>{copy.intro.lead}</p>
+            <ul>{copy.intro.tips.map((tip) => <li key={tip}>{tip}</li>)}</ul>
+            <button type="button" className="city-intro-go" onClick={enterCity} autoFocus>
+              {copy.intro.cta}
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            </button>
+          </div>
+        </div>
+      )}
 
       <header className="city-top">
         <button className="city-btn city-btn-dark" onClick={onClose}>← {copy.back}</button>

@@ -134,9 +134,10 @@ export const buildWorld = (renderer, t, copy) => {
   addGround(roads, { x: 0, z: 0, w: 8, d: 230, y: 0.08, color: white, tile: 8, yaw: Math.PI / 2 });
   addCylinder(stone, { x: 0, y: 0, z: 0, r: 17, h: 0.12, seg: 40, color: white });
   addCylinder(stone, { x: 0, y: 0.1, z: 0, r: 5.4, h: 0.55, seg: 24, color: [0.88, 0.86, 0.95, 0] });
-  addCylinder(plain, { x: 0, y: 0.55, z: 0, r: 4.7, h: 0.08, seg: 24, color: [0.4, 0.72, 0.95, 0.8] });
-  addCylinder(plain, { x: 0, y: 0.1, z: 0, r: 0.6, h: 3, seg: 10, color: [0.85, 0.83, 0.92, 0] });
-  addCylinder(plain, { x: 0, y: 3.1, z: 0, r: 1.5, rTop: 0.2, h: 0.9, seg: 10, color: [0.5, 0.78, 0.96, 0.6] });
+  addCylinder(plain, { x: 0, y: 0.55, z: 0, r: 4.7, h: 0.08, seg: 32, color: [0.2, 0.62, 0.95, 1] });
+  addCylinder(plain, { x: 0, y: 0.1, z: 0, r: 0.55, h: 2.15, seg: 16, color: [0.85, 0.83, 0.92, 0] });
+  addCylinder(plain, { x: 0, y: 2.2, z: 0, r: 0.5, rTop: 1.55, h: 0.5, seg: 24, color: [0.88, 0.86, 0.95, 0] });
+  addCylinder(plain, { x: 0, y: 2.66, z: 0, r: 1.35, h: 0.05, seg: 24, color: [0.3, 0.7, 0.98, 1] });
   colliders.push({ minX: -5.4, maxX: 5.4, minZ: -5.4, maxZ: 5.4 });
 
   /* ----- buildings ----- */
