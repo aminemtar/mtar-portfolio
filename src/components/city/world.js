@@ -105,6 +105,7 @@ const ROAD_HALF = 7; // road plus pavement
 export const buildWorld = (renderer, t, copy) => {
   const walls = new Batch(); const plain = new Batch(); const roads = new Batch(); const stone = new Batch(); const grass = new Batch();
   const doorBatch = new Batch();
+  const ao = new Batch(); const lamps = [];
   const colliders = []; const pois = []; const signs = []; const sy = [];
   const random = rng(42);
 
@@ -185,6 +186,11 @@ export const buildWorld = (renderer, t, copy) => {
       return { minX: Math.min(...corners.map((c) => c[0])) - 0.1, maxX: Math.max(...corners.map((c) => c[0])) + 0.1, minZ: Math.min(...corners.map((c) => c[1])) - 0.1, maxZ: Math.max(...corners.map((c) => c[1])) + 0.1 };
     })());
     pois.push({ ...p, avenue: p.lay.avenue, x: cx, z: cz, w: W, d: D, h: H, facing: f, door: { x: cx + f[0] * (D / 2 + 1.6), z: cz + f[1] * (D / 2 + 1.6) } });
+    {
+      const aw = W + 10; const ad = D + 10;
+      const q = (lx, lz) => [cx + lx * Math.cos(yaw) + lz * Math.sin(yaw), 0.17, cz - lx * Math.sin(yaw) + lz * Math.cos(yaw)];
+      ao.quad([q(-aw / 2, ad / 2), q(aw / 2, ad / 2), q(aw / 2, -ad / 2), q(-aw / 2, -ad / 2)], [0, 1, 0], 1, 1, [1, 1, 1, 0]);
+    }
     void sign;
   });
 
@@ -218,6 +224,7 @@ export const buildWorld = (renderer, t, copy) => {
     addCylinder(plain, { x, z, r: 0.22 * s, h: 1.7 * s, seg: 6, color: [0.45, 0.33, 0.28, 0] });
     addCylinder(plain, { x, z, y: 1.3 * s, r: 1.7 * s, rTop: 0.15, h: 3.4 * s, seg: 8, color: [0.32, g, 0.45, 0] });
     addCylinder(plain, { x, z, y: 2.8 * s, r: 1.2 * s, rTop: 0.1, h: 2.5 * s, seg: 8, color: [0.4, g + 0.1, 0.5, 0] });
+    { const r2 = 2.4 * s; ao.quad([[x - r2, 0.17, z + r2], [x + r2, 0.17, z + r2], [x + r2, 0.17, z - r2], [x - r2, 0.17, z - r2]], [0, 1, 0], 1, 1, [1, 1, 1, 0]); }
     planted++;
   }
   Object.values(AVENUES).forEach(([dx, dz]) => {
@@ -226,6 +233,7 @@ export const buildWorld = (renderer, t, copy) => {
         const x = dx * dist + -dz * s * 5.9; const z = dz * dist + dx * s * 5.9;
         addCylinder(plain, { x, z, r: 0.09, h: 5, seg: 6, color: [0.3, 0.28, 0.4, 0] });
         addBox(plain, { x, z, y: 5, w: 0.7, d: 0.7, h: 0.35, color: [1, 0.92, 0.62, 1] });
+        lamps.push([x, 5.2, z]);
       }
     }
   });
@@ -252,11 +260,23 @@ export const buildWorld = (renderer, t, copy) => {
     g.fillStyle = '#2a2540'; g.fillRect(58, 120, 4, 30); g.fillRect(66, 120, 4, 30);
     g.fillStyle = '#fff'; g.font = '700 13px sans-serif'; g.textAlign = 'center'; g.fillText('OPEN', 64, 32);
   })();
+  const aoCanvas = canvas(64, 64);
+  (() => {
+    const g = aoCanvas.getContext('2d'); const img = g.createImageData(64, 64);
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+      const u = Math.abs((x + 0.5) / 32 - 1); const v = Math.abs((y + 0.5) / 32 - 1);
+      const d = Math.max(u, v); const e = Math.min(1, Math.max(0, (d - 0.55) / 0.45)); const k = e * e * (3 - 2 * e);
+      const val = Math.round(255 * (0.48 + 0.52 * k));
+      img.data.set([val, val, val, 255], (y * 64 + x) * 4);
+    }
+    g.putImageData(img, 0, 0);
+  })();
   const batches = [
     { mesh: renderer.makeMesh(grass.mesh), texture: T.grass }, { mesh: renderer.makeMesh(stone.mesh), texture: T.stone },
     { mesh: renderer.makeMesh(roads.mesh), texture: T.road }, { mesh: renderer.makeMesh(walls.mesh), texture: T.wall },
     { mesh: renderer.makeMesh(plain.mesh), texture: T.plain },
   ];
+  batches.push({ mesh: renderer.makeMesh(ao.mesh), texture: renderer.makeTexture(aoCanvas, { repeat: false, mipmap: false }), flat: true, blend: true });
   batches.push({ mesh: renderer.makeMesh(doorBatch.mesh), texture: renderer.makeTexture(doorCanvas, { repeat: false }), flat: true });
   const signTextures = sy.map((s) => {
     const texture = renderer.makeTexture(s.canvas, { repeat: false });
@@ -268,5 +288,5 @@ export const buildWorld = (renderer, t, copy) => {
     loadImage(s.logo).then((img) => { if (!img) return; s.draw(img); texture.update(); });
   });
 
-  return { batches, colliders, pois, shadowTexture: null, bounds: 108 };
+  return { batches, colliders, pois, lamps, plainTexture: T.plain, shadowTexture: null, bounds: 108 };
 };

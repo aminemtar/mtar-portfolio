@@ -79,3 +79,10 @@
   .city-ctrl { right: 12px; grid-template-columns: repeat(3, 44px); }
   .city-ctrl button { height: 44px; }
 }
+
+.city-top-right { display: flex; gap: 8px; }
+.city-icon { width: 44px; height: 44px; padding: 0; justify-content: center; }
+.city::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, transparent 58%, rgba(20, 12, 40, 0.34) 100%); }
+.city > * { z-index: 1; }
+.city > .city-canvas { z-index: 0; }
+.city > .city-panel-backdrop { z-index: 5; }

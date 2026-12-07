@@ -5,6 +5,18 @@ import { ProjectModal } from '../ui/ProjectModal';
 import { startCity } from './engine';
 import './city.css';
 
+const MOOD_KEY = 'city-mood';
+const MOOD_ORDER = ['golden', 'day', 'night'];
+const readMood = () => { try { const v = localStorage.getItem(MOOD_KEY); return MOOD_ORDER.includes(v) ? v : 'golden'; } catch { return 'golden'; } };
+
+const MoodIcon = ({ mood }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    {mood === 'day' && (<><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></>)}
+    {mood === 'golden' && (<><path d="M5 18a7 7 0 0114 0" /><path d="M12 6v3M4.2 10.2l2 1.4M19.8 10.2l-2 1.4M2 18h20M6 21h12" /></>)}
+    {mood === 'night' && <path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z" />}
+  </svg>
+);
+
 const isTouch = () => typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches;
 
 /* ---------- details shown when you walk into a building that is not a project ---------- */
@@ -67,6 +79,9 @@ export const City = ({ onClose }) => {
   const [places, setPlaces] = useState(false);
   const [running, setRunning] = useState(false);
   const [going, setGoing] = useState(null);
+  const [mood, setMood] = useState(readMood);
+  const moodRef = useRef(mood);
+  moodRef.current = mood;
   const touch = useMemo(isTouch, []);
   const openRef = useRef(null);
   openRef.current = open;
@@ -74,6 +89,7 @@ export const City = ({ onClose }) => {
   useEffect(() => {
     const instance = startCity({
       canvas: canvasRef.current,
+      mood: moodRef.current,
       minimap: mapRef.current,
       t,
       copy,
@@ -100,6 +116,13 @@ export const City = ({ onClose }) => {
     document.body.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', onKey); document.body.style.overflow = prev; };
   }, [onClose]);
+
+  const nextMood = () => {
+    const next = MOOD_ORDER[(MOOD_ORDER.indexOf(mood) + 1) % MOOD_ORDER.length];
+    setMood(next);
+    game.current?.setMood(next);
+    try { localStorage.setItem(MOOD_KEY, next); } catch { /* not remembered */ }
+  };
 
   const closePanel = () => { closedAt.current = performance.now(); setOpen(null); };
 
@@ -167,7 +190,10 @@ export const City = ({ onClose }) => {
 
       <header className="city-top">
         <button className="city-btn city-btn-dark" onClick={onClose}>← {copy.back}</button>
-        <button className="city-btn" onClick={() => setPlaces(!places)} aria-expanded={places}>{copy.places}</button>
+        <div className="city-top-right">
+          <button className="city-btn city-icon" onClick={nextMood} aria-label={`${copy.mood}: ${copy.moods[mood]}`} title={copy.moods[mood]}><MoodIcon mood={mood} /></button>
+          <button className="city-btn" onClick={() => setPlaces(!places)} aria-expanded={places}>{copy.places}</button>
+        </div>
       </header>
 
       <canvas ref={mapRef} className="city-map" width={360} height={360} onClick={onMapClick} aria-label={copy.map} />

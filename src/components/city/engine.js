@@ -1,6 +1,7 @@
 /* The game loop: walking, collisions, camera, the guide, and which building you are standing at. */
 import { createCityRenderer, lookAt, multiply, perspective, translation } from './gl';
 import { buildWorld } from './world';
+import { MOODS, mixMood } from './mood';
 import { loadModel } from '../guide/gl';
 import { solvePose } from '../guide/character';
 import { STRIDE_METRES } from '../guide/character';
@@ -14,7 +15,7 @@ const dampAngle = (a, b, rate, dt) => {
 const RADIUS = 0.55;
 const NEAR = 7;
 
-export const startCity = ({ onTravel, canvas, minimap, t, copy, onNear, onOpen, onReady, onError }) => {
+export const startCity = ({ mood: initialMood = 'golden', onTravel, canvas, minimap, t, copy, onNear, onOpen, onReady, onError }) => {
   let renderer;
   let world;
   try {
@@ -44,6 +45,30 @@ export const startCity = ({ onTravel, canvas, minimap, t, copy, onNear, onOpen, 
   writeShadow(0, 0);
   const shadowMesh = renderer.makeMesh(shadowVerts.slice());
   const batches = [...world.batches, { mesh: shadowMesh, texture: shadowTexture, flat: true, blend: true }];
+
+  /* ----- light sprites, floating markers and the mood of the day ----- */
+  const sprite = (draw) => {
+    const c = Object.assign(document.createElement('canvas'), { width: 64, height: 64 });
+    const g = c.getContext('2d'); const img = g.createImageData(64, 64);
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+      const v = draw(((x + 0.5) / 32 - 1), ((y + 0.5) / 32 - 1));
+      const k = Math.round(255 * Math.min(1, Math.max(0, v)));
+      img.data.set([k, k, k, 255], (y * 64 + x) * 4);
+    }
+    g.putImageData(img, 0, 0);
+    return renderer.makeTexture(c, { repeat: false, mipmap: false });
+  };
+  const softTex = sprite((x, y) => { const r = Math.min(1, Math.hypot(x, y)); return (1 - r) * (1 - r) * (1 - r * 0.2); });
+  const ringTex = sprite((x, y) => { const r = Math.hypot(x, y); const d = Math.abs(r - 0.72); return Math.max(0, 1 - d / 0.14) * (r < 0.95 ? 1 : 0) + Math.max(0, 0.25 * (1 - r)); });
+  const softGlow = renderer.makeGlow(700);
+  const ringGlow = renderer.makeGlow(8);
+  const markerMesh = renderer.makeMesh(new Float32Array(world.pois.length * 24 * 12));
+  const markerVerts = new Float32Array(world.pois.length * 24 * 12);
+  batches.push({ mesh: markerMesh, texture: world.plainTexture, flat: true });
+  const hexRgb = (h) => [parseInt(h.slice(1, 3), 16) / 255, parseInt(h.slice(3, 5), 16) / 255, parseInt(h.slice(5, 7), 16) / 255];
+  const brand = new Map(world.pois.map((p) => [p.id, hexRgb(p.color.length === 7 ? p.color : '#7c6bff')]));
+  let moodName = MOODS[initialMood] ? initialMood : 'golden';
+  let moodFrom = MOODS[moodName]; let moodTo = moodFrom; let moodT = 1; let current = moodFrom;
 
   const player = { x: 0, z: 13, yaw: Math.PI, speed: 0 };
   const cam = { yaw: 0, pitch: 0.3, dist: 6.5 };
@@ -245,11 +270,81 @@ export const startCity = ({ onTravel, canvas, minimap, t, copy, onNear, onOpen, 
 
     writeShadow(player.x, player.z);
     renderer.updateMesh(shadowMesh, shadowVerts);
+
+    if (moodT < 1) { moodT = Math.min(1, moodT + dt / 1.6); const e = moodT * moodT * (3 - 2 * moodT); current = mixMood(moodFrom, moodTo, e); }
+    const view3 = view;
+    const right = [view3[0], view3[4], view3[8]]; const upv = [view3[1], view3[5], view3[9]];
+    const put = (g, p0, p1, p2, p3, r, gg, b, a) => {
+      if (g.vertices + 6 > g.max * 6) return;
+      const d = g.data; let o = g.vertices * 9;
+      for (const [p, u, v] of [[p0, 0, 0], [p1, 1, 0], [p2, 1, 1], [p0, 0, 0], [p2, 1, 1], [p3, 0, 1]]) {
+        d[o++] = p[0]; d[o++] = p[1]; d[o++] = p[2]; d[o++] = u; d[o++] = v; d[o++] = r; d[o++] = gg; d[o++] = b; d[o++] = a;
+      }
+      g.vertices += 6;
+    };
+    const billboard = (g, x, y, z, size, c, a) => {
+      const rx = right[0] * size; const ry = right[1] * size; const rz = right[2] * size;
+      const ux = upv[0] * size; const uy = upv[1] * size; const uz = upv[2] * size;
+      put(g, [x - rx - ux, y - ry - uy, z - rz - uz], [x + rx - ux, y + ry - uy, z + rz - uz], [x + rx + ux, y + ry + uy, z + rz + uz], [x - rx + ux, y - ry + uy, z - rz + uz], c[0], c[1], c[2], a);
+    };
+    const flat = (g, x, y, z, size, c, a) => put(g, [x - size, y, z + size], [x + size, y, z + size], [x + size, y, z - size], [x - size, y, z - size], c[0], c[1], c[2], a);
+    softGlow.vertices = 0; ringGlow.vertices = 0;
+    const lampLevel = current.lamps;
+    if (lampLevel > 0.02) {
+      for (const [lx, ly, lz] of world.lamps) {
+        if (Math.hypot(lx - player.x, lz - player.z) > 105) continue;
+        billboard(softGlow, lx, ly, lz, 2.4, [1, 0.8, 0.46], 0.75 * lampLevel);
+        billboard(softGlow, lx, ly, lz, 0.55, [1, 0.95, 0.8], lampLevel);
+        flat(softGlow, lx, 0.2, lz, 4.8, [1, 0.72, 0.38], 0.32 * lampLevel);
+      }
+    }
+    world.pois.forEach((p, i) => {
+      const c = brand.get(p.id);
+      const pulse = near === p ? 0.55 + 0.35 * Math.sin(time * 4) : 0;
+      flat(softGlow, p.door.x, 0.21, p.door.z, 4.2, c, current.rug + pulse * 0.6);
+      billboard(softGlow, p.x, p.h + 4.6 + Math.sin(time * 1.6 + i) * 0.45, p.z, 4.2, c, 0.45 * current.marker);
+    });
+    if (near) {
+      const c = brand.get(near.id); const k = 1 + 0.08 * Math.sin(time * 5);
+      flat(ringGlow, near.door.x, 0.24, near.door.z, 3.1 * k, c, 1.3);
+    }
+    for (let i = 0; i < 26; i++) {
+      const ang = i * 2.39996; const u = (time * 0.5 + i * 0.0385) % 1; const reach = 0.7 + (0.55 + 0.45 * ((i * 0.37) % 1)) * 3.7;
+      billboard(softGlow, Math.cos(ang) * reach * u, 0.75 + 4 * u * (1 - u) * 2.5, Math.sin(ang) * reach * u, 0.3, [0.7, 0.88, 1], 0.9);
+    }
+    for (let j = 0; j < 9; j++) {
+      const u = (time * 0.8 + j / 9) % 1;
+      billboard(softGlow, Math.sin(j * 4.1) * 0.25 * u, 0.9 + 4 * Math.sin(u * Math.PI) * 1.35, Math.cos(j * 4.1) * 0.25 * u, 0.34, [0.8, 0.93, 1], 0.95);
+    }
+
+    // floating diamonds above every building
+    let mo = 0;
+    world.pois.forEach((p, i) => {
+      const c = brand.get(p.id); const cy = p.h + 4.6 + Math.sin(time * 1.6 + i) * 0.45; const rot = time * 1.1 + i;
+      const R = 1.15; const H = 1.9;
+      const ring = [0, 1, 2, 3].map((k) => [p.x + Math.cos(rot + k * Math.PI / 2) * R, cy, p.z + Math.sin(rot + k * Math.PI / 2) * R]);
+      const topP = [p.x, cy + H, p.z]; const botP = [p.x, cy - H, p.z];
+      for (let k = 0; k < 4; k++) {
+        const a1 = ring[k]; const b1 = ring[(k + 1) % 4];
+        const lift = 0.78 + 0.22 * Math.sin(rot + k);
+        for (const [x1, x2, x3, n] of [[topP, a1, b1, 1], [botP, b1, a1, -1]]) {
+          const shade = n > 0 ? 1.05 * lift : 0.55 * lift;
+          for (const q of [x1, x2, x3]) { markerVerts.set([q[0], q[1], q[2], 0, 1, 0, 0.5, 0.5, Math.min(1, c[0] * shade + 0.12), Math.min(1, c[1] * shade + 0.12), Math.min(1, c[2] * shade + 0.12), 0], mo); mo += 12; }
+        }
+      }
+    });
+    renderer.updateMesh(markerMesh, markerVerts);
+
+    // where the sun is on screen
+    const sx = eye[0] + current.sun[0] * 500; const sy = eye[1] + current.sun[1] * 500; const sz = eye[2] + current.sun[2] * 500;
+    const cw = vp[3] * sx + vp[7] * sy + vp[11] * sz + vp[15];
+    const sunPos = cw > 0 ? [((vp[0] * sx + vp[4] * sy + vp[8] * sz + vp[12]) / cw) * 0.5 + 0.5, ((vp[1] * sx + vp[5] * sy + vp[9] * sz + vp[13]) / cw) * 0.5 + 0.5] : [0.5, -2];
+    const M = { ...current, sunPos, sunK: cw > 0 ? current.sunK : 0, time, yaw: cam.yaw };
+
     renderer.render({
       vp, cam: eye, world: translation([player.x, 0.1, player.z]), bones,
-      sky: { top: [0.55, 0.69, 0.98], bottom: [0.98, 0.89, 0.92] },
-      fog: { color: [0.94, 0.89, 0.95], near: 45, far: 230 },
-      sun: [0.45, 0.78, 0.43], batches,
+      mood: M, batches,
+      glows: [{ glow: softGlow, texture: softTex }, { glow: ringGlow, texture: ringTex }],
     });
     drawMap();
   };
@@ -288,6 +383,8 @@ export const startCity = ({ onTravel, canvas, minimap, t, copy, onNear, onOpen, 
   return {
     pois: world.pois,
     setStick: (x, y) => { stick = { x, y }; },
+    setMood: (name) => { if (!MOODS[name] || name === moodName) return; moodFrom = current; moodTo = MOODS[name]; moodT = 0; moodName = name; },
+    getMood: () => moodName,
     setRun: (v) => { latch = v; },
     setTurn: (v) => { turn = v; },
     setZoom: (v) => { zoom = v; },
