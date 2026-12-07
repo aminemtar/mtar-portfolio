@@ -44,6 +44,7 @@ export const translations = {
       ),
       ctaPrimary: 'See my work',
       cityCta: 'Walk my city',
+      cityHint: 'Play my portfolio in 3D',
       ctaSoft: 'Get in touch',
       roles: [
         'Software Engineer',
@@ -596,6 +597,7 @@ export const translations = {
       ),
       ctaPrimary: 'Voir mes projets',
       cityCta: 'Parcourir ma ville',
+      cityHint: 'Jouez en 3D',
       ctaSoft: 'Me contacter',
       roles: [
         'Ingénieur Informatique',

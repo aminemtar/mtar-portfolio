@@ -84,13 +84,21 @@ export const Hero = () => {
                         </svg>
                         <span>{t.nav.cv} · {lang.toUpperCase()}</span>
                     </a>
-                    <button type="button" className="btn btn-city" onClick={() => window.dispatchEvent(new Event('open-city'))}>
-                        <span aria-hidden="true">🏙️</span>
-                        <span>{t.hero.cityCta}</span>
-                    </button>
                     <a href="#contact" className="btn btn-soft">
                         <span>{t.hero.ctaSoft}</span>
                     </a>
+                    <button type="button" className="city-card" onClick={() => window.dispatchEvent(new Event('open-city'))}>
+                        <span className="city-card-photo">
+                            <img src={`${import.meta.env.BASE_URL}city-preview.jpg`} alt="" width="640" height="400" loading="lazy" decoding="async" />
+                            <span className="city-card-play" aria-hidden="true">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
+                            </span>
+                        </span>
+                        <span className="city-card-text">
+                            <strong>{t.hero.cityCta}</strong>
+                            <small>{t.hero.cityHint}</small>
+                        </span>
+                    </button>
                 </div>
 
                 <div className="hero-socials">
