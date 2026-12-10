@@ -86,7 +86,7 @@ const loadImage = (src) => new Promise((resolve) => {
 
 /* ---------- colours per place ---------- */
 const COLORS = {
-  smartchef: '#2f6b50', aura: '#2456d6', documind: '#2147d8', masrouf: '#1d4fd0', noma: '#3b3a86', caseline: '#4a403a',
+  smartchef: '#2f6b50', aura: '#2456d6', documind: '#2147d8', masrouf: '#1d4fd0', noma: '#3b3a86', kalimap: '#1f9d8a', caseline: '#4a403a',
   smart: '#e31e26', orange: '#fe6600', ooredoo: '#d4141e', cloud: '#169bd7', devops: '#5b4fb0', artie: '#7a6ad8', clothy: '#9a8160',
 };
 const projectColor = (p) => COLORS[p.id] || '#6f5cf0';
@@ -114,7 +114,7 @@ export const buildWorld = (renderer, t, copy) => {
   const byGroup = (g) => t.projects.filter((p) => p.group === g);
   const rows = {
     experience: { avenue: 'north', rows: [30, 30, 56, 56], sides: [-1, 1, -1, 1], size: [[13, 14, 34], [13, 14, 28], [13, 14, 24], [13, 14, 26]] },
-    products: { avenue: 'east', rows: [30, 30, 56], sides: [-1, 1, -1], size: [[16, 15, 22], [16, 15, 20], [16, 15, 18]] },
+    products: { avenue: 'east', rows: [30, 30, 54, 54, 78], sides: [-1, 1, -1, 1, -1], size: [[16, 15, 22], [16, 15, 20], [16, 15, 18], [16, 15, 19], [16, 15, 17]] },
     work: { avenue: 'west', rows: [30, 30, 56, 56], sides: [-1, 1, -1, 1], size: [[13, 13, 18], [13, 13, 17], [13, 13, 16], [13, 13, 15]] },
     campus: { avenue: 'south', rows: [28, 28, 50, 50, 72, 72], sides: [-1, 1, -1, 1, -1, 1], size: [[11, 11, 11], [11, 11, 12], [11, 11, 10], [12, 12, 13], [12, 12, 12], [12, 12, 14]] },
   };
