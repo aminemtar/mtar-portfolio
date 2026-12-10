@@ -43,6 +43,8 @@ export const translations = {
         </>
       ),
       ctaPrimary: 'See my work',
+      cityCta: 'Walk my city',
+      cityHint: 'Play my portfolio in 3D',
       ctaSoft: 'Get in touch',
       roles: [
         'Software Engineer',
@@ -104,6 +106,38 @@ export const translations = {
       techStack: 'Tech stack',
       liveStores: 'Live on the stores',
       galleryLabel: 'Screenshots',
+    },
+
+    city: {
+      title: 'Walk my city',
+      back: 'Back to the portfolio',
+      places: 'Places',
+      map: 'Map: click a building to go there',
+      loading: 'Building the city…',
+      unsupported: 'Your browser could not start the 3D city. The normal portfolio has everything.',
+      hint: 'WASD or arrows to walk · Shift to run · drag to look · E to enter a building',
+      press: 'Press E',
+      tap: 'Tap to enter',
+      intro: {
+        eyebrow: 'WELCOME TO',
+        name: 'Mohamed Amine Mtar ',
+        city: 'City',
+        lead: 'Every building is a project or a job I have done. Walk around and step inside.',
+        tips: ['WASD or joystick: walk', 'Stand at a door: step inside', 'Sections: jump anywhere'],
+        cta: 'Enter the city',
+      },
+      mood: 'Time of day', moods: { golden: 'Golden hour', day: 'Day', night: 'Night' },
+      sections: 'Sections', controls: 'Controls', turnLeft: 'Rotate camera left', turnRight: 'Rotate camera right', run: 'Run', runShort: 'Run', zoomIn: 'Zoom in', zoomOut: 'Zoom out',
+      cv: 'Download my CV',
+      contactTitle: 'Contact HQ',
+      contactSub: "Let's build something together. I usually reply the same day.",
+      kinds: { experience: 'Experience', project: 'Projects', education: 'Education', contact: 'Contact' },
+      districts: {
+        north: ['EXPERIENCE', 'Where I have worked'],
+        east: ['MY PRODUCTS', 'Apps I build and ship'],
+        west: ['CLIENT WORK', 'Delivered inside teams'],
+        south: ['LAB & CAMPUS', 'Games, side builds, school'],
+      },
     },
 
     skillGroups: [
@@ -328,7 +362,7 @@ export const translations = {
           "English, French and Arabic with right-to-left layout, playable offline",
         ],
         chips: ["100 levels", "4 worlds", "Offline", "EN · FR · AR"],
-        gallery: [],
+        gallery: [projectAsset('kalimap-en-1.jpg'), projectAsset('kalimap-en-2.jpg'), projectAsset('kalimap-en-3.jpg'), projectAsset('kalimap-en-4.jpg')],
         cardGallery: false,
         storesLabel: 'Live on Google Play',
         stores: [{ name: 'Kalimap: Crossword Adventure', play: 'https://play.google.com/store/apps/details?id=com.aminemtar.wordquest' }],
@@ -599,6 +633,8 @@ export const translations = {
         </>
       ),
       ctaPrimary: 'Voir mes projets',
+      cityCta: 'Parcourir ma ville',
+      cityHint: 'Jouez en 3D',
       ctaSoft: 'Me contacter',
       roles: [
         'Ingénieur Informatique',
@@ -660,6 +696,38 @@ export const translations = {
       techStack: 'Technologies',
       liveStores: 'Disponible sur les stores',
       galleryLabel: 'Captures d\'écran',
+    },
+
+    city: {
+      title: 'Parcourir ma ville',
+      back: 'Retour au portfolio',
+      places: 'Lieux',
+      map: 'Carte : cliquez sur un bâtiment pour y aller',
+      loading: 'Construction de la ville…',
+      unsupported: "Votre navigateur n'a pas pu lancer la ville 3D. Le portfolio classique contient tout.",
+      hint: 'ZQSD ou flèches pour marcher · Maj pour courir · glisser pour regarder · E pour entrer',
+      press: 'Appuyez sur E',
+      tap: 'Touchez pour entrer',
+      intro: {
+        eyebrow: 'BIENVENUE DANS',
+        name: 'Mohamed Amine Mtar ',
+        city: 'City',
+        lead: 'Chaque bâtiment est un projet ou un poste. Marchez, puis entrez.',
+        tips: ['Flèches ou joystick : marcher', 'Devant une porte : entrer', 'Sections : aller partout'],
+        cta: 'Entrer dans la ville',
+      },
+      mood: 'Moment de la journée', moods: { golden: 'Heure dorée', day: 'Jour', night: 'Nuit' },
+      sections: 'Sections', controls: 'Commandes', turnLeft: 'Tourner la caméra à gauche', turnRight: 'Tourner la caméra à droite', run: 'Courir', runShort: 'Courir', zoomIn: 'Rapprocher', zoomOut: 'Éloigner',
+      cv: 'Télécharger mon CV',
+      contactTitle: 'QG Contact',
+      contactSub: 'Construisons quelque chose ensemble. Je réponds en général le jour même.',
+      kinds: { experience: 'Expérience', project: 'Projets', education: 'Formation', contact: 'Contact' },
+      districts: {
+        north: ['EXPÉRIENCE', "Là où j'ai travaillé"],
+        east: ['MES PRODUITS', 'Apps que je crée et publie'],
+        west: ['PROJETS CLIENTS', 'Livrés en équipe'],
+        south: ['LAB & CAMPUS', "Jeux, side projects, école"],
+      },
     },
 
     skillGroups: [
@@ -884,7 +952,7 @@ export const translations = {
           "Français, anglais et arabe avec mise en page de droite à gauche, jouable hors ligne",
         ],
         chips: ["100 niveaux", "4 mondes", "Hors ligne", "FR · EN · AR"],
-        gallery: [],
+        gallery: [projectAsset('kalimap-fr-1.jpg'), projectAsset('kalimap-fr-2.jpg'), projectAsset('kalimap-fr-3.jpg'), projectAsset('kalimap-fr-4.jpg')],
         cardGallery: false,
         storesLabel: 'Disponible sur Google Play',
         stores: [{ name: 'Kalimap : Mots croisés en aventure', play: 'https://play.google.com/store/apps/details?id=com.aminemtar.wordquest' }],
