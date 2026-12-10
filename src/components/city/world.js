@@ -86,7 +86,7 @@ const loadImage = (src) => new Promise((resolve) => {
 
 /* ---------- colours per place ---------- */
 const COLORS = {
-  smartchef: '#2f6b50', aura: '#2456d6', documind: '#2147d8', masrouf: '#1d4fd0', noma: '#3b3a86', kalimap: '#1f9d8a', caseline: '#4a403a',
+  smartchef: '#2f6b50', aura: '#2456d6', documind: '#2147d8', masrouf: '#1d4fd0', noma: '#3b3a86', kalimap: '#1f6fd0', caseline: '#4a403a',
   smart: '#e31e26', orange: '#fe6600', ooredoo: '#d4141e', cloud: '#169bd7', devops: '#5b4fb0', artie: '#7a6ad8', clothy: '#9a8160',
 };
 const projectColor = (p) => COLORS[p.id] || '#6f5cf0';

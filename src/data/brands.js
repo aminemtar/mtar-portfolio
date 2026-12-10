@@ -23,7 +23,7 @@ export const COVERS = {
   aura: { kind: 'app', icon: asset('logos/aura.jpg'), name: 'Aura', background: 'radial-gradient(120% 140% at 80% 0%, #4aa8ff 0%, #2456d6 50%, #12245f 100%)', accent: '#7cf2d6' },
   documind: { kind: 'app', icon: asset('logos/documind.jpg'), name: 'DocuMind AI', background: 'linear-gradient(135deg, #101a4d 0%, #2147d8 60%, #35b9f5 100%)', accent: '#ffc94d' },
   masrouf: { kind: 'app', icon: asset('logos/masrouf.jpg'), name: 'Masrouf', background: 'linear-gradient(135deg, #3d7bff 0%, #1d4fd0 55%, #122a6b 100%)', accent: '#ffd36b' },
-  kalimap: { kind: 'app', icon: asset('logos/kalimap.svg'), name: 'Kalimap', background: 'radial-gradient(120% 140% at 15% 10%, #1f9d8a 0%, #0e5c63 55%, #0a3a45 100%)', accent: '#ffd36b' },
+  kalimap: { kind: 'app', icon: asset('logos/kalimap.png'), name: 'Kalimap', background: 'radial-gradient(120% 140% at 15% 10%, #3d9bf0 0%, #0f62c9 55%, #0a3a82 100%)', accent: '#ffd36b' },
   noma: { kind: 'art', image: asset('projects/noma-1.jpg'), background: '#17163a' },
   caseline: { kind: 'art', image: asset('projects/caseline-1.jpg'), wordmark: 'CASELINE', background: '#0d0b0a' },
   smart: { kind: 'logo', logo: 'smart', background: 'linear-gradient(135deg, #ff5a5f 0%, #b3121b 100%)' },
